@@ -43,6 +43,21 @@ try {
 
   await p.goto(base);
   await p.waitForSelector('.boot', { state: 'detached' });
+  await click('nav a[href="/roadmap"]');
+  await p.waitForSelector('.card');
+  assert.equal(await p.locator('.card li.done').count(), 17);
+  for (const language of ['en', 'es']) {
+    if (language === 'es') await click('#lang');
+    assert.equal(await p.locator('html').getAttribute('lang'), language);
+    for (const button of await p.locator('.card button').all()) {
+      await button.press('Enter');
+      await p.waitForSelector('dialog[open]');
+      assert.equal(await p.locator('dialog li').count(), 5);
+      await p.keyboard.press('Escape');
+    }
+  }
+  await click('#home');
+  await p.waitForSelector('.boot', { state: 'detached' });
   await click('#learn');
   await p.keyboard.press('Escape');
   for (const b of await p.locator('#modes button').all()) await b.click();

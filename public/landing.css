@@ -691,3 +691,8 @@ dialog::backdrop {
     left: 78%;
   }
 }
+@media (max-width: 550px) {
+  header nav a:first-child {
+    display: none;
+  }
+}

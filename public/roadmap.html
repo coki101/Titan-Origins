@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TITAN ORIGINS · Roadmap</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/roadmap.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" stroke="currentColor">
+            <circle cx="60" cy="60" r="55" stroke-width="2" />
+            <circle cx="60" cy="60" r="50" stroke-dasharray="1 4" />
+            <ellipse cx="60" cy="60" rx="66" ry="15" transform="rotate(-25 60 60)" stroke-width="1.6" />
+            <path
+              d="M60 17 C55 36 35 48 35 67 A25 25 0 0 0 85 67 C85 48 65 36 60 17Z"
+              fill="#190c04"
+              stroke-width="2"
+            />
+            <path d="M47 72L59 61 74 68M59 61V48" stroke-width="2" />
+            <g fill="#ffb331">
+              <circle cx="47" cy="72" r="4" />
+              <circle cx="59" cy="61" r="5" />
+              <circle cx="74" cy="68" r="4" />
+              <circle cx="59" cy="48" r="3" />
+            </g>
+          </svg>
+        </div>
+        <h1><img src="/titan.svg" alt="Titan" /><strong>ORIGINS</strong><span>ROADMAP</span></h1>
+        <div class="legend"></div>
+      </header>
+      <nav><a id="home" href="/">← TITAN</a><button id="lang"></button></nav>
+      <section id="cards"></section>
+      <div class="route">
+        <svg viewBox="0 0 1000 65" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="line">
+              <stop stop-color="#27eeff" />
+              <stop offset=".42" stop-color="#68eeff" />
+              <stop offset=".5" stop-color="#ff8c17" />
+              <stop offset=".58" stop-color="#68eeff" />
+              <stop offset="1" stop-color="#27eeff" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 26 Q47 40 95 33C182 20 206 20 298 33S406 46 500 33S620 20 702 33S813 43 905 33L994 22"
+            fill="none"
+            stroke="url(#line)"
+            stroke-width="2"
+          />
+          <path d="M979 14L999 21L981 33L986 23Z" fill="cyan" stroke="white" />
+        </svg>
+        <div id="nodes"></div>
+      </div>
+      <footer>
+        <img src="/suit.webp" alt="" class="pilot" /><img src="/rover.webp" class="rover" alt="" />
+        <div class="objective">
+          <small></small>
+          <h2></h2>
+          <p></p>
+          <a id="app" href="/app"></a>
+        </div>
+      </footer>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <article></article>
+    </dialog>
+    <script type="module" src="/roadmap.mjs"></script>
+  </body>
+</html>
