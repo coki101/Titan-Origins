@@ -700,9 +700,9 @@ dialog::backdrop {
 
 /* Official contract strip: within the hero, above the metrics. */
 .hero #token.launch-strip {
-  position:absolute; z-index:4; left:50%; bottom:clamp(65px,6.6vw,112px);
-  transform:translateX(-50%); width:min(1250px,86%);
-  display:grid; grid-template-columns: minmax(200px,1.05fr) minmax(280px,1.8fr) auto;
+  position:absolute; z-index:4; left:50%; bottom:clamp(75px,6.25vw,120px);
+  transform:translateX(-50%); width:min(1500px,91%);
+  display:grid; grid-template-columns: minmax(160px,.72fr) minmax(0,2fr) max-content;
   align-items:center; justify-content:stretch; gap:clamp(14px,1.5vw,25px);
   padding:clamp(12px,1.05vw,19px) clamp(17px,1.45vw,26px);
   background:linear-gradient(110deg,#050e19f5 0%,#071927ee 55%,#120c0af2 100%);
@@ -722,7 +722,9 @@ dialog::backdrop {
 #token #copy,#token #buy,#token #social {white-space:nowrap;border-radius:8px;min-height:40px;padding:.65em 1em;font-size:.88em}
 #token #copy:disabled {opacity:.5;cursor:not-allowed}
 #token #buy[aria-disabled='true'] {opacity:.5;cursor:not-allowed;pointer-events:none;filter:grayscale(.45)}
-#token #social[hidden],#token #ticker[hidden] {display:none!important}
+#token #ticker[hidden] {display:none!important}
+#token #social[aria-disabled='true'],.footer-links [aria-disabled='true'] {opacity:.55;cursor:not-allowed;pointer-events:none;filter:grayscale(.4)}
+.footer-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
 #roadmapPreview {background:linear-gradient(180deg,#010910f0,#061322f5 57%,#030710f7);padding:clamp(40px,4vw,78px) 5.3%;border-block:1px solid #60b8ff44}
 #roadmapPreview .roadmap-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:clamp(23px,2.4vw,43px)}
 #roadmapPreview .roadmap-heading p {max-width:680px;color:#b8d2e5;font-size:.92em;line-height:1.55}
@@ -740,7 +742,7 @@ dialog::backdrop {
 #roadmapPreview .is-current .roadmap-num {border-color:#ffc47a;background:#723a08;color:#fff4d8;box-shadow:0 0 16px #ff950099}
 #roadmapPreview .is-current em {color:#ffb05b}
 @media (max-width:1180px) {
-  .hero #token.launch-strip {width:92%;grid-template-columns:1fr 1.65fr;gap:10px 20px;bottom:clamp(52px,6vw,70px)}
+  .hero #token.launch-strip {width:92%;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:10px 20px;bottom:clamp(52px,6vw,70px)}
   #token .launch-buttons {grid-column:2;justify-content:flex-start}
   #roadmapPreview .roadmap-track {grid-template-columns:repeat(3,minmax(0,1fr))}
   #roadmapPreview .roadmap-track:before {display:none}
