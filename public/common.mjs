@@ -44,7 +44,7 @@ const base58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const caValid = typeof token.ca === 'string' && base58.test(token.ca);
 const buy = $('buy');
 if ($('ticker') && /^[A-Za-z0-9]{1,15}$/.test(token.ticker)) {
-  $('ticker').textContent = '$' + token.ticker.replace(/^\\$/, '');
+  $('ticker').textContent = '$' + token.ticker;
   $('ticker').hidden = false;
 }
 if ($('ca') && caValid) {
@@ -87,9 +87,16 @@ if ($('ca') && caValid) {
       }).catch(() => { buy.title = 'Mint verification unavailable'; });
   }
 }
-if ($('social') && /^https:\\/\\/x\\.com\\/[A-Za-z0-9_]{1,15}\\/?$/.test(token.xUrl)) {
-  $('social').href = token.xUrl;
-  $('social').hidden = false;
+if ($('social')) {
+  try {
+    const x = new URL(token.xUrl);
+    const segments = x.pathname.split('/').filter(Boolean);
+    if (x.protocol === 'https:' && x.hostname === 'x.com' && segments.length === 1 &&
+        /^[A-Za-z0-9_]{1,15}$/.test(segments[0]) && !x.search && !x.hash) {
+      $('social').href = x.href;
+      $('social').hidden = false;
+    }
+  } catch { /* No X profile has been configured */ }
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function reveal() {
