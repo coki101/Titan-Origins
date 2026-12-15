@@ -17,7 +17,7 @@ test('CA is inside the hero and never becomes a section between hero and metrics
 
 test('responsive CA remains complete and does not displace main sections', () => {
   for (const id of ['ca', 'copy', 'buy', 'social']) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.match(css, /\.hero\s*>\s*#token\.launch-strip\s*\{/);
+  assert.match(css, /\.token-dock\s*>\s*#token\.launch-strip\s*\{/);
   assert.match(css, /position:\s*absolute/);
   assert.match(css, /overflow-wrap:\s*anywhere/);
   assert.match(css, /word-break:\s*break-all/);
@@ -25,6 +25,7 @@ test('responsive CA remains complete and does not displace main sections', () =>
   assert.match(css, /top:24%;left:83%;width:64%/);
   assert.match(html, /<\/section>\s*<div class="token-external"/);
   assert.doesNotMatch(html, /OFFICIAL CONTRACT · FULL SOLANA ADDRESS/);
-  assert.match(css, /right:3%;width:57%;bottom:5px/);
+  assert.match(css, /left:4%;right:4%;bottom:10px;grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(html, /class="token-dock"/);
   assert.doesNotMatch(css, /main\s*>\s*#token\.launch-strip\s*\{/);
 });
