@@ -1,0 +1,631 @@
+import * as T from '/three.module.js';
+import { system, random, position } from './system.mjs';
+const V = T.Vector3,
+  tau = 2 * Math.PI;
+const fragment = `
+precision highp sampler3D;
+uniform sampler3D field;
+uniform float seed,sea,clockDay,blockSize,coverage;
+uniform vec3 centerPos,blockPos;
+uniform int kind;
+uniform bool chart;
+varying vec3 point,world;
+varying vec2 coords;
+float noise3(vec3 p){return texture(field,(p+seed)/64.).r;}
+float fb(vec3 p){
+ float a=.5,v=0.;
+ for(int i=0;i<8;i++){v+=a*noise3(p);p=p*2.091+vec3(7,11,15);a*=.5;}
+ return v;
+}
+void main(){
+ vec3 q=normalize(point);
+ if(chart){
+ float a=coords.x*6.283185,b=(coords.y-.5)*3.141593;
+ q=vec3(-cos(a)*cos(b),sin(b),sin(a)*cos(b));
+ }
+ float warp=fb(q*3.1);
+ float h=fb(q*4.6+warp*2.);
+ float crag=fb(q*110.);
+ float detail=fb(q*730.);
+ float grain=(crag-.5)*.4+(detail-.5)*.25;
+ float lat=abs(q.y);
+ vec3 tint=vec3(.18,.67,1.);
+ vec3 col;
+ float glow=0.,wet=0.;
+ if(kind==0){
+ float flame=fb(q*14.+clockDay*4.+h*3.);
+ col=mix(vec3(.94,.21,.025),vec3(1.,.98,.65),smoothstep(.28,.64,flame+grain));
+ col+=.44*pow(1.-abs(dot(normalize(world),normalize(cameraPosition-world))),3.);
+ }else if(kind==5){
+ float band=q.y*68.+h*3.+crag*.3;
+ h=.5+.24*sin(band)+.12*sin(3.2*band)+.1*sin(6.*band);
+ col=mix(vec3(.42,.21,.13),vec3(1.,.91,.73),h)+grain;
+ tint=vec3(1.,.63,.37);
+ }else if(kind==3||kind==4){
+ float coast=smoothstep(sea-.002,sea+.002,h);
+ wet=1.-coast;
+ vec3 water=mix(vec3(.009,.058,.17),vec3(.02,.64,.74),pow(smoothstep(sea-.18,sea,h),3.));
+ vec3 land=mix(vec3(.94,.64,.31),vec3(.08,.26,.18),smoothstep(sea,sea+.038,h));
+ land=mix(land,vec3(.77,.39,.17),smoothstep(sea+.04,sea+.16,h));
+ col=mix(water+grain*.32,land+grain,coast);
+ col=mix(col,vec3(.91,.97,1.)+grain,smoothstep(.86,.95,lat+grain*.6+h*.09));
+ vec3 wind=q*11.+warp*4.+vec3(clockDay*.29,0,0);
+ float clouds=fb(wind+fb(wind*1.6)*2.);
+ col=mix(col,vec3(.98,.99,1.),coverage*smoothstep(.51,.73,clouds+grain*.44)*.87);
+ }else{
+ col=mix(vec3(.22,.14,.12),vec3(.95,.58,.35),smoothstep(.29,.72,h))+grain;
+ tint=vec3(.95,.36,.15);
+ if(kind==1){glow=1.-smoothstep(.002,.021,abs(h-.48));col*=.27;}
+ if(kind==6){col=mix(vec3(.13,.4,.59),vec3(.94,.99,1.),smoothstep(.33,.56,h))+grain;tint=vec3(.4,.8,1.);}
+ if(kind==9){col=mix(vec3(.32,.11,.015),vec3(1.,.72,.24),smoothstep(.17,.85,.58*h+.42*fb(q*6.+clockDay*.05)+grain*.22));tint=vec3(1.,.65,.27);}
+ if(kind==7||kind==8){col=vec3(h*.93+grain);tint=vec3(.09);}
+ }
+ if(chart){
+ if(kind==0)h=fb(q*14.+clockDay*4.+h*3.);
+ vec3 low=mix(vec3(.018,.064,.13),vec3(.03,.46,.55),smoothstep(.24,sea,h));
+ vec3 high=mix(vec3(.23,.71,.67),vec3(1.,.85,.56),smoothstep(sea,.75,h));
+ col=mix(low,high,step(sea,h))+.12*step(.91,fract(h*21.));
+ }else if(kind!=0){
+ vec3 N=normalize(world-centerPos);
+ if(kind!=5){
+ vec3 slope=normalize(cross(dFdx(world+N*(h+grain)*.001),dFdy(world+N*(h+grain)*.001)));
+ N=normalize(mix(N,slope,.26*(1.-wet)));
+ }
+ vec3 L=normalize(-world),E=normalize(cameraPosition-world);
+ float proj=dot(blockPos-world,L);
+ float shadow=blockSize>0.&&proj>0.&&proj<length(world)?1.-smoothstep(blockSize*.7,blockSize*1.2,length(blockPos-world-proj*L)):0.;
+ float light=max(0.,dot(N,L))*(1.-shadow);
+ float edge=pow(1.-max(0.,dot(N,E)),3.);
+ col=col*(.058+1.23*pow(light,.69))+vec3(.008,.015,.032);
+ col+=vec3(.97,.37,.075)*pow(max(dot(N,L),0.),.6)*edge*.85;col+=tint*edge*(.14+light*1.45)+wet*.68*light*pow(max(0.,dot(reflect(-L,N),E)),36.);
+ col+=glow*vec3(1.,.28,.018);
+ }
+ gl_FragColor=vec4(col,1.);
+}`;
+// Use the same height field for the survey and the near-surface mesh.
+const terrainVertex =
+  fragment.slice(0, fragment.indexOf('void main()')) +
+  `
+uniform bool relief;
+void main(){
+ point=position;
+ coords=uv;
+ vec3 v=position;
+ if(relief&&!chart&&kind!=0&&kind!=5){
+  vec3 q=normalize(position);
+  float h=fb(q*4.6+fb(q*3.1)*2.);
+  float hill=kind==3||kind==4?max(h-sea,0.):h-.43;
+  v*=1.+.011*hill;
+ }
+ world=(modelMatrix*vec4(v,1.)).xyz;
+ gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+}`;
+const vertex = `varying vec3 point,world;varying vec2 coords;void main(){point=position;coords=uv;world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`;
+
+export function rings() {
+  const ringGeo = new T.RingGeometry(1.24, 2.03, 256);
+  const ringMat = new T.ShaderMaterial({
+    vertexShader: vertex,
+    side: T.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    fragmentShader: `
+ varying vec3 point,world;
+ void main(){
+ float r=length(point);
+ float f=.52+.19*sin(310.*r)+.13*sin(78.*r)+.1*sin(937.*r);
+ float a=.78*f*smoothstep(1.24,1.4,r)*(1.-smoothstep(1.77,2.03,r));
+ if(r>1.67&&r<1.705)a*=.08;
+ vec3 delta=world-modelMatrix[3].xyz;
+ float shade=dot(delta,world)>0.&&length(cross(delta,normalize(world)))<length(modelMatrix[0].xyz)?.16:1.;
+ gl_FragColor=vec4(vec3(1.,.72,.46)*(.67+f*.42)*shade,a);
+ }`.replace('varying vec3', 'uniform mat4 modelMatrix; varying vec3'),
+  });
+
+  return { ringGeo, ringMat };
+}
+export { fragment, vertex };
+// Integrate a spherical, exponentially thinning atmosphere along each viewing ray.
+export function atmosphere(color) {
+  const mat = new T.ShaderMaterial({
+    vertexShader: vertex,
+    side: T.FrontSide,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    uniforms: { lightDir: { value: new V(-1, 0.5, 0.15).normalize() }, hue: { value: new V(...color) } },
+    fragmentShader: `
+ uniform mat4 modelMatrix;
+ uniform vec3 lightDir,hue;
+ varying vec3 world;
+ void main(){
+ float radius=length(modelMatrix[0].xyz);
+ vec3 ray=normalize(world-cameraPosition);
+ vec3 eye=(cameraPosition-modelMatrix[3].xyz)/radius;
+ float t=-dot(eye,ray);
+ vec3 closest=eye+ray*t;
+ float d2=dot(closest,closest);
+ float exitD=sqrt(max(0.,1.21-d2));
+ float start=max(0.,t-exitD);
+ float finish=d2<1.?t-sqrt(1.-d2):t+exitD;
+ float stepD=max(0.,finish-start)/8.;
+ float sum=0.;
+ for(int i=0;i<8;i++){
+ vec3 p=eye+ray*(start+stepD*(float(i)+.5));
+ float density=exp(-max(0.,length(p)-1.)*56.);
+ sum+=density*stepD*(.025+smoothstep(-.23,.52,dot(lightDir,normalize(p))));
+ }
+ gl_FragColor=vec4(hue,sum*2.7);
+ }`,
+  });
+  return new T.Mesh(new T.SphereGeometry(1.1, 96, 64), mat);
+}
+export function engine(canvas, chart, map, notify) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(43, 1, 0.002, 6000);
+  function loadSky() {
+    if (scene.background) return;
+    const sky = new T.TextureLoader().load('/sky.jpg', () => {
+      dirty = true;
+    });
+    sky.colorSpace = T.SRGBColorSpace;
+    sky.mapping = T.EquirectangularReflectionMapping;
+    scene.backgroundIntensity = 0.52;
+    scene.background = sky;
+  }
+  const rand = random('titan'),
+    noise = new T.Data3DTexture(
+      Uint8Array.from({ length: 64 ** 3 }, () => rand() * 256),
+      64,
+      64,
+      64,
+    );
+  noise.format = T.RedFormat;
+  noise.wrapS = noise.wrapT = noise.wrapR = T.RepeatWrapping;
+  noise.magFilter = noise.minFilter = T.LinearFilter;
+  noise.needsUpdate = true;
+  const terrain = new T.SphereGeometry(1, 512, 256);
+  const geometry = new T.SphereGeometry(1, 112, 72);
+  const orbits = new T.Group();
+  scene.add(orbits);
+  const circle = new T.BufferGeometry().setFromPoints(
+    Array.from({ length: 256 }, (_, i) => new V(Math.cos((tau * i) / 256), 0, Math.sin((tau * i) / 256))),
+  );
+  const lines = new T.LineBasicMaterial({
+    transparent: true,
+    opacity: 0.27,
+    color: 0x81b3d3,
+    depthWrite: false,
+  });
+  const belt = new T.Group();
+  scene.add(belt);
+  for (let j = 0; j < 12; j++) {
+    const dots = new T.BufferGeometry(),
+      pts = [];
+    for (let i = 0; i < 470; i++) {
+      const a = rand() * tau,
+        r = 46 + j * 0.78 + rand();
+      pts.push(new V(r * Math.cos(a), rand() - 0.5, r * Math.sin(a)));
+    }
+    dots.setFromPoints(pts);
+    belt.add(new T.Points(dots, new T.PointsMaterial({ color: 0xbba998, size: 0.086 })));
+  }
+  const { ringGeo, ringMat } = rings();
+  const corona = new T.Mesh(
+    new T.PlaneGeometry(34, 34),
+    new T.ShaderMaterial({
+      vertexShader: vertex,
+      uniforms: { time: { value: 0 } },
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      fragmentShader: `
+ uniform float time;varying vec2 coords;
+ void main(){vec2 p=coords-.5;float a=atan(p.y,p.x);float r=length(p)*4.25;
+ float f=sin(21.*a+sin(11.*a+time)*4.+time)+sin(57.*a+time*3.);
+ float intensity=exp(-max(0.,r-.96)*(5.8+f))+.16*exp(-r*1.2);
+ gl_FragColor=vec4(1.,.48,.13,intensity*(1.-smoothstep(1.6,2.1,r)));}`,
+    }),
+  );
+  scene.add(corona);
+  const galaxy = new T.BufferGeometry(),
+    stars = [],
+    colors = [];
+  for (let i = 0; i < 39000; i++) {
+    const r = 1200 * rand() ** 1.65,
+      a = r * 0.005 + ((i % 4) * tau) / 4 + rand() * 0.45;
+    const heat = rand();
+    colors.push(heat > 0.78 ? 1 : 0.5 + r / 3000, 0.6 + rand() * 0.32, heat > 0.78 ? 0.43 : 1);
+    stars.push(
+      Math.cos(a) * r + rand() * 55 - 27,
+      (rand() - 0.5) * (100 - r * 0.07),
+      Math.sin(a) * r + rand() * 55 - 27,
+    );
+  }
+  galaxy.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  galaxy.setAttribute('position', new T.Float32BufferAttribute(stars, 3));
+  const spiral = new T.Points(
+    galaxy,
+    new T.PointsMaterial({
+      size: 2.1,
+      vertexColors: true,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  scene.add(spiral);
+  let bodies = [],
+    selected,
+    days = 0,
+    speed = 0.02,
+    free = false,
+    az = 0,
+    el = 0.23,
+    range = 6,
+    flight,
+    show = true;
+  const focus = new V(),
+    target = new V(),
+    keys = new Set();
+  const plane = new T.Mesh(new T.PlaneGeometry(2, 2)),
+    ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+  ortho.position.z = 1;
+  let scaled = false, dirty = true,
+    previousAspect;
+  function resize(w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio, 1.5)) {
+    dirty = true;
+    if (arguments.length === 0 && selected && !free && previousAspect && range > selected.size * 2) {
+      const ratio = range > 110 ? 1 : 0.71;
+      range *= Math.max(1, ratio / (w / h)) / Math.max(1, ratio / previousAspect);
+    }
+    if (arguments.length === 0) previousAspect = w / h;
+    if (arguments.length === 0) scaled = false;
+    if (arguments.length === 0) d = Math.min(d, Math.sqrt(4300000 / (w * h)));
+    renderer.setSize(Math.round(w * d), Math.round(h * d), false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', () => resize());
+  resize();
+  function scan() {
+    const b = selected;
+    plane.material = b.mesh.material;
+    const u = plane.material.uniforms;
+    u.chart.value = true;
+    renderer.setSize(chart.width, chart.height, false);
+    renderer.render(plane, ortho);
+    chart.getContext('2d').drawImage(canvas, 0, 0);
+    u.chart.value = false;
+    resize();
+  }
+  function load(seed, revision, id = 3) {
+    for (const b of bodies) {
+      scene.remove(b.mesh);
+      b.shell?.geometry.dispose();
+      b.shell?.material.dispose();
+      b.mesh.material.dispose();
+    }
+    orbits.clear();
+    bodies = system(seed, revision);
+    days = 0;
+    belt.visible = seed !== 'TRAPPIST-1';
+    for (const b of bodies) {
+      const k = b.kind ?? b.id;
+      const uniforms = {
+        relief: false,
+        field: noise,
+        seed: b.offset,
+        sea: [3, 4].includes(k) ? 0.29 + b.water * 0.0042 : 0.48,
+        coverage: k === 3 ? b.atmosphere / 100 : 1,
+        clockDay: 0,
+        kind: k,
+        chart: false,
+        centerPos: new V(),
+        blockSize: 0,
+        blockPos: new V(),
+      };
+      const mat = new T.ShaderMaterial({
+        uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])),
+        vertexShader: terrainVertex,
+        fragmentShader: fragment,
+      });
+      b.mesh = new T.Mesh(geometry, mat);
+      b.mesh.scale.setScalar(b.size);
+      b.mesh.rotation.order = 'ZXY';
+      b.mesh.rotation.z = b.parent ? 0 : -0.29;
+      scene.add(b.mesh);
+      if (b.id && (k < 7 || k === 9) && b.atmosphere !== 0) {
+        b.shell = atmosphere([1, 2, 5, 9].includes(k) ? [1, 0.42, 0.1] : [0.16, 0.52, 1]);
+        b.mesh.add(b.shell);
+      }
+      if (b.orbit) {
+        b.line = new T.LineLoop(circle, lines);
+        b.line.scale.setScalar(b.orbit);
+        orbits.add(b.line);
+      }
+      if (b.rings || (!b.kind && b.id === 5)) {
+        const ring = new T.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        b.mesh.add(ring);
+      }
+    }
+    update();
+    select(bodies[id] ? id : 1, true);
+  }
+  function update() {
+    for (const b of bodies) {
+      const p = b.mesh.position,
+        u = b.mesh.material.uniforms;
+      if (b.id) {
+        const center = bodies[b.parent].mesh.position;
+        p.set(...position(b, days)).add(center);
+        b.line.position.copy(center);
+      }
+      u.centerPos.value.copy(p);
+      b.shell?.material.uniforms.lightDir.value.copy(p).normalize().negate();
+      b.mesh.rotation.y = b.parent ? -b.phase - (days * tau) / b.period : (days * 24 * tau) / b.day;
+      u.clockDay.value = days;
+    }
+    for (const b of bodies.slice(1)) {
+      let nearest = Infinity;
+      const p = b.mesh.position,
+        u = b.mesh.material.uniforms,
+        L = p.clone().normalize().negate();
+      u.blockSize.value = 0;
+      for (const other of bodies.slice(1)) {
+        const v = other.mesh.position.clone().sub(p),
+          t = v.dot(L);
+        if (t <= 0 || t >= p.length()) continue;
+        const dist = v.cross(L).length() - other.size;
+        if (dist < nearest) {
+          nearest = dist;
+          u.blockSize.value = other.size;
+          u.blockPos.value.copy(other.mesh.position);
+        }
+      }
+    }
+    belt.children.forEach((g, i) => (g.rotation.y = (-tau * days) / (365.25 * (2.1 + i * 0.1) ** 1.5)));
+    corona.material.uniforms.time.value = days * 63;
+  }
+  function fly() {
+    dirty = true;
+    flight = { start: performance.now(), from: camera.position.clone(), look: focus.clone() };
+    free = false;
+    keys.clear();
+  }
+  function select(id, instant = false) {
+    selected = bodies[id];
+    fly();
+    if (instant) flight = null;
+    const p = selected.mesh.position;
+    az = id ? Math.atan2(-p.x, -p.z) + 1.08 : 0;
+    el = 0.12;
+    range = selected.size * Math.max(5.15, 3.65 / camera.aspect);
+    scan();
+    notify(selected, bodies);
+  }
+  function wide(galactic) {
+    fly();
+    selected = bodies[0];
+    range = (galactic ? 2550 : 242) / Math.min(1, camera.aspect);
+    el = galactic ? 1.12 : 0.94;
+    az = 0.3;
+    scan();
+    notify(selected, bodies);
+  }
+  function zoom(factor) {
+    dirty = true;
+    if (free) {
+      camera.translateZ((factor - 1) * Math.max(0.05, clearance()));
+      return;
+    }
+    range = T.MathUtils.clamp(range * factor, selected.size * 1.006, 3400);
+  }
+  function clearance() {
+    return Math.min(...bodies.map((b) => camera.position.distanceTo(b.mesh.position) - b.size));
+  }
+  function pilot() {
+    dirty = true;
+    if (free) {
+      select(selected.id);
+      return;
+    }
+    flight = null;
+    free = true;
+    camera.rotation.reorder('YXZ');
+  }
+  const g = map.getContext('2d'),
+    ray = new T.Raycaster();
+  function radar() {
+    g.clearRect(0, 0, 320, 220);
+    for (const b of bodies) {
+      const p = b.mesh.position;
+      const r = b.orbit * 1.19;
+      b.x = 160 + p.x * 1.19;
+      b.y = 110 + p.z * 1.19;
+      if (!b.parent) {
+        g.strokeStyle = '#89bedd4a';
+        g.beginPath();
+        g.ellipse(160, 110, r, r, 0, 0, tau);
+        g.stroke();
+      }
+      g.fillStyle = b === selected ? '#ffae55' : b.id ? '#afcddd' : '#ffb666';
+      g.beginPath();
+      g.arc(b.x, b.y, b.id ? 4 : 7, 0, tau);
+      g.fill();
+      if (b === selected) {
+        g.strokeStyle = '#ffae55';
+        g.beginPath();
+        g.arc(b.x, b.y, 10, 0, tau);
+        g.stroke();
+      }
+    }
+  }
+  map.onclick = (e) => {
+    const dist = (b) =>
+      Math.hypot(b.x - (e.offsetX * 320) / map.clientWidth, b.y - (e.offsetY * 220) / map.clientHeight);
+    const b = bodies.slice().sort((a, b) => dist(a) - dist(b))[0];
+    if (dist(b) < 20) select(b.id);
+  };
+  const pointers = new Map();
+  let moved = false;
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, e);
+    moved = pointers.size > 1;
+  };
+  canvas.onpointermove = (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.clientX,
+      dy = e.clientY - prev.clientY;
+    pointers.set(e.pointerId, e);
+    if (pointers.size === 2) {
+      const other = [...pointers.values()].find((x) => x !== e);
+      const dist = (x) => Math.hypot(other.clientX - x.clientX, other.clientY - x.clientY) || 1;
+      zoom(dist(prev) / dist(e));
+      return;
+    }
+    if (!dx && !dy) return;
+    moved = true;
+    dirty = true;
+    if (free) {
+      camera.rotation.y -= dx * 0.005;
+      camera.rotation.x = T.MathUtils.clamp(camera.rotation.x - dy * 0.005, -1.56, 1.56);
+    } else {
+      az -= dx * 0.006;
+      el = T.MathUtils.clamp(el + dy * 0.006, -1.56, 1.56);
+    }
+  };
+  canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+  canvas.onpointerup = (e) => {
+    pointers.delete(e.pointerId);
+    if (moved) return;
+    ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: 1 - (e.clientY / innerHeight) * 2 }, camera);
+    const hit = ray.intersectObjects(
+      bodies.map((b) => b.mesh),
+      false,
+    )[0];
+    if (hit) select(bodies.findIndex((b) => b.mesh === hit.object));
+  };
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    zoom(Math.exp(T.MathUtils.clamp(e.deltaY * 0.0015, -0.6, 0.6)));
+  };
+  addEventListener('keydown', (e) => {
+    if (enabled && !document.querySelector('dialog[open]')) keys.add(e.code);
+  });
+  addEventListener('keyup', (e) => keys.delete(e.code));
+  addEventListener('blur', () => keys.clear());
+  let last = performance.now();
+  let enabled = false,
+    slow = 0;
+  function frame(now) {
+    if (!enabled || document.hidden) return;
+    if (now - last > 45 && speed) slow++;
+    else slow = 0;
+    if (slow === 18 && !scaled) {
+      scaled = true;
+      resize(
+        canvas.clientWidth,
+        canvas.clientHeight,
+        Math.min(devicePixelRatio, 1, Math.sqrt(2100000 / (canvas.clientWidth * canvas.clientHeight))),
+      );
+      slow = 0;
+    }
+    const dt = Math.min(0.25, (now - last) / 1000);
+    last = now;
+    if (!dirty && !free && !flight && !speed) return;
+    dirty = false;
+    days += dt * speed;
+    update();
+    if (free) {
+      const step = Math.max(0.08, clearance()) * dt * (keys.has('ShiftLeft') ? 4 : 1);
+      const axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
+      camera.translateX(axis('KeyD', 'KeyA') * step);
+      camera.translateZ(axis('KeyS', 'KeyW') * step);
+      camera.translateY(axis('KeyE', 'KeyQ') * step);
+      for (const b of bodies) {
+        const p = b.mesh.position;
+        if (p.distanceTo(camera.position) < b.size * 1.006)
+          camera.position
+            .sub(p)
+            .setLength(b.size * 1.006)
+            .add(p);
+      }
+      camera.getWorldDirection(focus).multiplyScalar(Math.max(1, clearance())).add(camera.position);
+    } else {
+      focus.copy(selected.mesh.position);
+      target.setFromSphericalCoords(range, Math.PI / 2 - el, az).add(focus);
+      if (flight) {
+        const t = T.MathUtils.smootherstep(now - flight.start, 0, 1450);
+        focus.lerp(flight.look, 1 - t);
+        target.lerp(flight.from, 1 - t);
+        target.y +=
+          Math.sin(t * Math.PI) * Math.min(36, flight.from.distanceTo(selected.mesh.position) * 0.22);
+        if (t === 1) flight = null;
+      }
+      camera.position.copy(target);
+      camera.lookAt(focus);
+      if (!flight && selected.id && (selected.kind ?? selected.id) !== 5)
+        camera.rotateX(1.37 * (1 - T.MathUtils.smoothstep(range / selected.size, 1.006, 1.19)));
+    }
+    corona.quaternion.copy(camera.quaternion);
+    const distance = camera.position.length();
+    spiral.visible = distance > 290;
+    spiral.material.opacity = T.MathUtils.smoothstep(distance, 290, 1050);
+    orbits.visible = show && distance < 800;
+    camera.near = Math.max(0.0005, Math.min(1, clearance() * 0.01));
+    camera.updateProjectionMatrix();
+    for (const b of bodies) {
+      const near = camera.position.distanceTo(b.mesh.position) < 1.9 * b.size;
+      b.mesh.geometry = near ? terrain : geometry;
+      b.mesh.material.uniforms.relief.value = near;
+      if (b.line) b.line.visible = free || selected !== b || range > 10 * b.size;
+    }
+    renderer.render(scene, camera);
+    radar();
+    document.getElementById('clock').textContent = 'D + ' + days.toFixed(3);
+    document.getElementById('mode').textContent = free
+      ? 'Free flight'
+      : distance > 800
+        ? 'Galaxy'
+        : range > 110
+          ? 'System'
+          : range < selected.size * 1.14
+            ? 'Surface'
+            : 'Orbit';
+    const pilot = document.getElementById('pilot');
+    if (pilot.ariaPressed !== String(free)) pilot.setAttribute('aria-pressed', free);
+  }
+  renderer.setAnimationLoop(frame);
+  return {
+    enable(v) {
+      enabled = v;
+      if (v) loadSky();
+      dirty = true;
+      last = performance.now();
+    },
+    load,
+    select,
+    zoom,
+    wide,
+    pilot,
+    setSpeed: (s) => (speed = s),
+    toggle: () => {
+      dirty = true;
+      return (show = !show);
+    },
+    exportPNG() {
+      resize(3840, 2160, 1);
+      renderer.render(scene, camera);
+      try {
+        return canvas.toDataURL();
+      } finally {
+        resize();
+      }
+    },
+  };
+}

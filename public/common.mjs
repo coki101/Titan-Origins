@@ -1,0 +1,145 @@
+import { token } from './token.mjs';
+const $ = (id) => document.getElementById(id);
+const shapes = {
+  home: 'M2 12 12 2l10 10M5 10v11h5v-6h4v6h5V10',
+  lab: 'M8 3h8m-6 0v7L4 20q0 1 1 1h14q1 0 1-1L14 10V3M8 14h8',
+  orbit: 'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M5 11C-6 21 9 19 18 13S23 5 17 7',
+  gear: 'M4 5l4-2 2 2h4l2-2 4 2-1 4 3 2v3l-3 2 1 3-4 2-2-2h-4l-2 2-4-2 1-3-3-2v-3l3-2zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  group:
+    'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 21a7 7 0 0 1 14 0M3 6q6 4 0 7M21 6q-6 4 0 7M1 20q0-5 5-5m17 5q0-5-5-5',
+  ship: 'M6 13Q10 3 22 2 21 14 11 18ZM8 10H4L1 15h6m7 1v4l-5 3v-6M6 18l-3 3M17 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  box: 'M2 7 12 2 22 7v11l-10 5-10-5zM2 7l10 5 10-5M12 12v11M7 5l10 5v5',
+  layers: 'M1 7 12 2 23 7 12 12zM1 12l11 5 11-5M1 17l11 5 11-5',
+  atom: 'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M10 10 5 5m9 5 5-5m-9 9-5 5m9-5 5 5M6 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M22 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 20a2 2 0 1 1-4 0 2 2 0 1 1 4 0M22 20a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  gift: 'M2 9h20v4H2zM4 13v9h16v-9M12 9v13m0-13C-4 8 9-6 12 9 15-6 28 8 12 9Z',
+  pin: 'M12 22Q-3 8 7 4q5-4 10 0 10 4-5 18ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  play: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 7l7 5-7 5z',
+};
+export function decorate() {
+  document.querySelectorAll('[data-glyph]').forEach((n) => {
+    if (n.querySelector('svg')) return;
+    n.insertAdjacentHTML(
+      'afterbegin',
+      '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+        shapes[n.dataset.glyph] +
+        '"/></svg>',
+    );
+  });
+}
+decorate();
+if ($('ca') && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(token.ca)) {
+  $('ca').textContent = token.ca;
+  $('copy').hidden = false;
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(token.ca);
+      $('copy').textContent = 'Copied';
+    } catch {
+      $('copy').textContent = 'Copy manually';
+    }
+  };
+  if (/^https:\/\//.test(token.buyUrl))
+    fetch('/api/mint')
+      .then((r) => r.json())
+      .then(({ verified }) => {
+        if (verified) {
+          $('buy').hidden = false;
+          $('buy').href = token.buyUrl;
+          $('buy').textContent = 'BUY IN ' + token.ticker;
+        }
+      })
+      .catch(() => {});
+}
+if ($('social') && /^https:\/\/x\.com\/[\w]+\/?$/.test(token.xUrl)) {
+  $('social').href = token.xUrl;
+  $('social').hidden = false;
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function reveal() {
+  Promise.race([
+    Promise.all([
+      document.fonts.ready,
+      ...Array.from(document.querySelectorAll('img[data-first]'), (img) => img.decode().catch(() => {})),
+    ]),
+    new Promise((r) => setTimeout(r, 5000)),
+  ]).then(() =>
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('.boot')?.remove())),
+  );
+}
+if (!reduced)
+  addEventListener('pointermove', (e) => {
+    const root = document.documentElement.style;
+    root.setProperty('--shift', (e.clientX / innerWidth - 0.5) * 16 + 'px');
+    root.setProperty('--rise', (e.clientY / innerHeight - 0.5) * 8 + 'px');
+  });
+// CH2=NH, schematic planar geometry rotating about its vertical axis.
+for (const canvas of document.querySelectorAll('.molecule')) {
+  const g = canvas.getContext('2d');
+  canvas.width = 440;
+  canvas.height = 300;
+  let active = true,
+    handle,
+    last = -100;
+  function draw(t) {
+    if (!active) return;
+    if (!reduced) handle = requestAnimationFrame(draw);
+    if (t - last < 48) return;
+    last = t;
+    const angle = Math.sin(t * 0.00065) * 0.85;
+    g.clearRect(0, 0, 440, 300);
+    const points = [
+      [-60, 0, 48, '#ff7608'],
+      [58, 0, 44, '#128cff'],
+      [-130, -96, 25, '#b3deff'],
+      [-130, 96, 25, '#b3deff'],
+      [130, -96, 25, '#b3deff'],
+    ].map(([x, y, r, c]) => {
+      const k = 600 / (600 + x * Math.sin(angle));
+      return [220 + k * (x * Math.cos(angle) * 0.95 - y * 0.3), 150 + k * (y * 0.95 + x * 0.3), k * r, c];
+    });
+    for (const [a, b, d] of [
+      [0, 1, -10],
+      [0, 1, 10],
+      [0, 2, 0],
+      [0, 3, 0],
+      [1, 4, 0],
+    ]) {
+      for (const [w, c] of [
+        [18, '#193d67'],
+        [11, '#529fcc'],
+        [4, 'white'],
+      ]) {
+        g.lineWidth = w;
+        g.strokeStyle = c;
+        g.beginPath();
+        g.moveTo(points[a][0], points[a][1] + d);
+        g.lineTo(points[b][0], points[b][1] + d);
+        g.stroke();
+      }
+    }
+    for (const [x, y, r, c] of points) {
+      const grad = g.createRadialGradient(x - r * 0.36, y - r * 0.4, 0, x, y, r);
+      for (const [n, col] of [
+        [0, 'white'],
+        [0.29, c],
+        [0.8, '#061122'],
+        [0.93, c],
+        [1, 'white'],
+      ])
+        grad.addColorStop(n, col);
+      g.shadowBlur = 22;
+      g.shadowColor = c;
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+      g.shadowBlur = 0;
+    }
+  }
+  draw(0);
+  new IntersectionObserver(([e]) => {
+    active = e.isIntersecting;
+    cancelAnimationFrame(handle);
+    draw(performance.now());
+  }).observe(canvas);
+}

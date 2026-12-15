@@ -1,1 +1,230 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Titan Origins | Planet Explorer</title><link rel="stylesheet" href="/style.css"></head><body><header><strong>◉ TITAN ORIGINS</strong><span>COLONIZER / EXPLORER</span><button id="wallet">Connect Phantom</button></header><main><aside><small>DEEP SPACE EXPLORATION</small><h1>Discover your next world.</h1><label>Planet coordinates<input id="seed" maxlength="80"></label><button id="discover">Discover new planet</button><button id="evolve">Evolve world</button><button id="export">Export 4K PNG</button><label>World name<input id="name" maxlength="80"></label><label><input type="checkbox" id="publish"> Public discovery</label><button id="save">Claim / save world</button><p id="status" role="status"></p></aside><section class="viewport"><canvas id="planet" width="1200" height="800" aria-label="Procedural planet visualization"></canvas><div id="designation"></div></section><aside><small>PLANET TELEMETRY</small><h2>World analysis</h2><dl id="stats"></dl><small>Illustrative habitability model, not a scientific prediction.</small></aside></main><footer><button id="gallery">Community gallery</button><button id="collection">My worlds</button><div id="worlds"></div></footer><script type="module" src="/app.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="preload" href="/orbitron.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="modulepreload" href="/three.module.js" />
+    <link rel="preload" href="/basin.webp" as="image" />
+    <title>TITAN · Planetary Engine</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="modulepreload" href="/three.module.js" />
+    <link rel="stylesheet" href="/deck.css" />
+  </head>
+  <body class="bridge">
+    <div class="boot" role="status">
+      <div></div>
+      <img src="/titan.svg" alt="Titan" /><span>Initializing observatory</span>
+    </div>
+    <script>
+      setTimeout(() => document.querySelector('.boot')?.remove(), 9000);
+    </script>
+    <div id="deck">
+      <div class="mast">
+        <a class="brand" href="/" aria-label="Titan Origins"><img src="/titan.svg" alt="TITAN" />Origins</a>
+        <nav class="panel">
+          <button data-glyph="home" data-cmd="explore">Explore</button
+          ><button data-glyph="box" data-cmd="build">Build Worlds</button
+          ><button data-glyph="orbit" data-cmd="simulation">Simulations</button
+          ><button data-glyph="ship" data-cmd="find">Discoveries</button
+          ><button data-glyph="lab" data-cmd="lab">Lab</button
+          ><button data-glyph="group" data-cmd="community">Community</button>
+        </nav>
+        <button data-cmd="wallet" class="amber" data-icon="wallet" id="linkWallet">Connect Wallet</button>
+      </div>
+      <div class="console">
+        <div class="rail panel">
+          <button data-glyph="orbit" data-cmd="explore">Explore</button
+          ><button data-glyph="box" data-cmd="mine">My Worlds</button
+          ><button data-glyph="gear" data-cmd="build">Builder</button
+          ><button data-glyph="orbit" data-cmd="simulation">Simulations</button
+          ><button data-glyph="lab" data-cmd="lab">Science Lab</button
+          ><button data-glyph="pin" data-cmd="find">Discoveries</button
+          ><button data-glyph="ship" data-cmd="missions">Missions</button
+          ><button data-glyph="gift" data-cmd="rewards">Rewards</button>
+        </div>
+        <div class="scene panel">
+          <div class="orbit"><canvas id="backdrop"></canvas></div>
+          <img data-first class="suit" src="/suit.webp" alt="" />
+          <div class="feature">
+            <small>Featured exploration</small>
+            <h1>Titan</h1>
+            <h3>Saturn’s enigmatic moon</h3>
+            <p></p>
+            <button class="amber" id="launch">▶ Explore Titan</button>
+          </div>
+          <div class="inset">
+            <div class="panel" id="facts"></div>
+            <button class="panel molecular" data-cmd="lab">
+              <h4 data-glyph="atom">Molecular analysis</h4>
+              <canvas class="molecule" aria-label="CH₂NH model"></canvas><span>CH₂NH · Methanimine</span>
+            </button>
+          </div>
+          <div id="destinations">
+            <button id="back" aria-label="Previous destination">‹</button>
+            <div id="objects"></div>
+            <button data-cmd="more">＋<br />More</button
+            ><button id="forward" aria-label="Next destination">›</button>
+          </div>
+        </div>
+        <div class="builder panel" id="builder">
+          <h4 data-glyph="box">World builder</h4>
+          <div class="sphere">
+            <button id="prior" aria-label="Previous preset">‹</button><canvas id="model"></canvas
+            ><button id="after" aria-label="Next preset">›</button>
+          </div>
+          <div class="tabs">
+            <button>Planet</button><button>Atmosphere</button><button>Geology</button><button>Life</button>
+          </div>
+          <div class="fields">
+            <div id="raw"></div>
+            <div hidden>
+              <label
+                >Gas mix<select id="mix">
+                  <option>N₂ – O₂</option>
+                  <option>CO₂ – N₂</option>
+                  <option>N₂ – CH₄</option>
+                  <option>H₂ – He</option>
+                </select></label
+              >
+              <div id="gas"></div>
+              <p>Density controls cloud cover. A value of zero models a vacuum.</p>
+            </div>
+            <div hidden>
+              <div id="rocks"></div>
+              <label>Planetary rings<input type="checkbox" id="ring" /></label
+              ><button id="shuffle" data-icon="spark">New terrain</button>
+            </div>
+            <div hidden id="life"></div>
+          </div>
+          <button class="amber" id="generate" data-glyph="box">Generate world</button>
+        </div>
+      </div>
+      <div class="lower">
+        <div class="panel finding">
+          <h4 data-glyph="atom">Latest discovery</h4>
+          <canvas class="molecule"></canvas>
+          <div>
+            <h3>Methanimine on Titan</h3>
+            <p>A chemical clue in the search for pathways to life.</p>
+            <a class="source" href="https://doi.org/10.3847/2041-8213/aec21c" target="_blank" rel="noopener"
+              >Read the study ↗</a
+            >
+          </div>
+        </div>
+        <div class="panel simulation">
+          <h4 data-glyph="orbit">Planetary simulator</h4>
+          <div>
+            <p>Run a simulation of orbits, eclipses and alien environments.</p>
+            <button data-cmd="simulation" class="amber">Launch simulation ▶</button>
+          </div>
+        </div>
+        <button class="panel mission" data-cmd="missions">
+          <h4 data-glyph="ship">Mission: Origins</h4>
+          <p>Explore worlds and complete scientific challenges to earn a local badge.</p>
+          <progress max="5" value="0"></progress> <span></span>
+        </button>
+      </div>
+    </div>
+    <dialog id="detail">
+      <button class="close" title="Close" data-icon="close"></button><small>Mission control</small>
+      <h2></h2>
+      <div id="content"></div>
+    </dialog>
+
+    <canvas id="planet" aria-label="Interactive planetary system"></canvas>
+    <header>
+      <a href="/" title="Titan Origins home"
+        ><svg viewBox="0 0 42 42" width="43" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="21" cy="21" r="13" />
+          <ellipse cx="21" cy="21" rx="22" ry="6" transform="rotate(-32 21 21)" />
+          <path d="M14 16h14M21 16v13" /></svg
+        ><b><img src="/titan.svg" alt="TITAN" /><small>Planetary Engine</small></b></a
+      >
+      <button id="return" data-icon="orbit">Explore</button>
+      <div class="link"><i></i> Simulation online</div>
+      <button id="archive" data-icon="folder">Worlds</button>
+      <button id="wallet" aria-label="Connect Phantom" data-icon="wallet">Connect Phantom</button>
+      <button id="full" title="Toggle fullscreen" data-icon="full"></button>
+    </header>
+    <section id="catalog">
+      <small>System navigator</small>
+      <div id="list"></div>
+      <button id="discover" data-icon="spark">New system</button>
+    </section>
+    <section id="radar">
+      <button id="overview" data-icon="orbit">Orbital map</button
+      ><canvas id="map" width="320" height="220" aria-label="Select a body on the orbital map"></canvas>
+    </section>
+    <div id="target">
+      <small id="designation"></small>
+      <h1></h1>
+      <span id="type"></span>
+    </div>
+    <aside>
+      <small><i></i> Simulated data</small>
+      <h2>World analysis</h2>
+      <dl id="stats"></dl>
+      <div id="air"></div>
+      <div id="score"></div>
+      <button id="terrain">
+        <small id="maptitle">Topography</small><canvas id="chart" width="640" height="320"></canvas>
+      </button>
+    </aside>
+    <div id="switches">
+      <button id="nav" data-icon="orbit">Bodies</button><button id="info" data-icon="graph">Analysis</button>
+    </div>
+    <footer>
+      <div id="hint"></div>
+      <div class="dock">
+        <button id="galaxy" title="Galaxy view" data-icon="galaxy"></button>
+        <button id="system" title="System view" data-icon="orbit"></button>
+        <button id="center" title="Focus selection" data-icon="center"></button>
+        <button id="pilot" title="Free flight" data-icon="pilot"></button>
+        <button id="paths" title="Show or hide orbits" aria-pressed="true" data-icon="paths"></button>
+        <hr />
+        <button id="minus" title="Zoom out" data-icon="minus"></button><span id="mode"></span
+        ><button id="plus" title="Zoom in" data-icon="plus"></button>
+        <hr />
+        <button id="pause" title="Pause" data-icon="pause"></button>
+        <select aria-label="Simulation days per second" id="speed">
+          <option value=".001">0.001 d/s</option>
+          <option value=".02" selected>0.02 d/s</option>
+          <option value=".25">0.25 d/s</option>
+          <option value="1">1 d/s</option>
+          <option value="10">10 d/s</option>
+          <option value="100">100 d/s</option>
+        </select>
+        <span id="clock"></span>
+        <hr />
+        <button id="export" title="Export 4K PNG" data-icon="camera"></button>
+      </div>
+    </footer>
+    <dialog id="library">
+      <button class="close" title="Close" data-icon="close"></button> <small>Explorer archive</small>
+      <h2>My universe</h2>
+      <label>System seed<input id="seed" maxlength="80" /></label>
+      <div class="row"><button id="load">Load seed</button><button id="evolve">Evolve system</button></div>
+      <p id="generation"></p>
+      <label>World name<input id="name" maxlength="80" placeholder="Aurelia" /></label>
+      <label><input type="checkbox" id="publish" /> Public discovery</label>
+      <button id="save">Claim / save world</button>
+      <div class="row">
+        <button id="gallery">Community gallery</button><button id="collection">My worlds</button>
+      </div>
+      <div id="worlds"></div>
+    </dialog>
+    <dialog id="survey">
+      <button class="close" title="Close" data-icon="close"></button
+      ><small>Surface scanner · simulated</small>
+      <h2></h2>
+      <canvas width="640" height="320"></canvas>
+      <div class="legend"></div>
+      <p></p>
+    </dialog>
+    <p id="status" role="status"></p>
+    <script type="module" src="/app.mjs"></script>
+  </body>
+</html>
