@@ -10,7 +10,8 @@
     "start": "node server.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "configure:token": "node scripts/configure-token.mjs"
   },
   "dependencies": {
     "@fontsource-variable/orbitron": "^5.3.1",
