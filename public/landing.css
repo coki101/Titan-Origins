@@ -760,3 +760,61 @@ dialog::backdrop {
   #roadmapPreview .roadmap-track {grid-template-columns:1fr}
   #roadmapPreview .roadmap-step {min-height:105px;padding-top:48px}
 }
+
+
+/* Phase 3 launch bar — centered in the highlighted hero horizon zone.
+   Full mint always wraps rather than being clipped or ellipsized. */
+.hero #token.launch-strip {
+  bottom: clamp(94px, 6.4vw, 122px);
+  width: min(1190px, 79%);
+  grid-template-columns: minmax(155px, .75fr) minmax(350px, 1.8fr) auto;
+  padding: clamp(11px, .85vw, 17px) clamp(16px, 1.3vw, 25px);
+  border: 1px solid #65cbe2b8;
+  border-bottom: 2px solid #ffab4a;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #01070eea, #092132f2 54%, #180c07f0);
+  box-shadow: 0 0 32px #03b9ff24, 0 0 20px #ff8b1f1f, 0 20px 34px #000b, inset 0 1px #e1fbff33;
+  backdrop-filter: blur(15px);
+}
+#token .launch-address { min-width: 0; width: 100%; }
+#token .launch-address small { color: #b4eaf5; white-space: normal; }
+#token #ca {
+  font: 600 clamp(12px, .79vw, 16px)/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0;
+  white-space: normal;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+#token .launch-buttons { flex-wrap: nowrap; gap: 9px; }
+#token #buy { color: #fff3da; border-color: #ffba67; background: linear-gradient(140deg, #331600ed, #160b0ef0); }
+#token #buy[aria-disabled='true'] { pointer-events: none; opacity: .46; }
+#token #buy:not([aria-disabled='true']):hover { box-shadow: 0 0 20px #ff8b3570; }
+#roadmapPreview .roadmap-heading small { color: #ffb26a; letter-spacing: .12em; }
+#roadmapPreview .roadmap-step.is-current {
+  background: linear-gradient(155deg,#39200c,#0d1725 82%);
+  border-color: #ffb753;
+  box-shadow: 0 0 26px #ff830030, inset 0 1px 0 #ffc77d52;
+}
+@media (max-width: 1280px) {
+  .hero #token.launch-strip { width: 92%; grid-template-columns: minmax(0, .8fr) minmax(0, 1.55fr) auto; }
+}
+@media (max-width: 950px) {
+  .hero #token.launch-strip { width: 94%; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); bottom: 76px; }
+  #token .launch-buttons { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
+}
+@media (max-width: 740px) {
+  .hero { min-height: 710px; }
+  .hero #token.launch-strip {
+    left: 4%; width: 92%; transform: none; bottom: 54px;
+    grid-template-columns: minmax(0,1fr); gap: 9px; padding: 14px;
+  }
+  #token .launch-address small { font-size: 10px; }
+  #token #ca { font-size: 12px; }
+  #token .launch-buttons { grid-column: 1; justify-content: flex-start; gap: 8px; }
+  #token #copy, #token #buy { padding: .65em .8em; }
+}
+@media (max-width: 400px) {
+  .hero { min-height: 755px; }
+  #token .launch-buttons { flex-wrap: wrap; }
+}
