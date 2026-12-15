@@ -94,8 +94,16 @@ if ($('social')) {
     const segments = x.pathname.split('/').filter(Boolean);
     if (x.protocol === 'https:' && x.hostname === 'x.com' && segments.length === 1 &&
         /^[A-Za-z0-9_]{1,15}$/.test(segments[0]) && !x.search && !x.hash) {
-      $('social').href = x.href;
-      $('social').hidden = false;
+      for (const id of ['social', 'footerSocial']) {
+        const link = $(id);
+        if (!link) continue;
+        link.href = x.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.removeAttribute('aria-disabled');
+        link.removeAttribute('tabindex');
+        link.removeAttribute('title');
+      }
     }
   } catch { /* No X profile has been configured */ }
 }
