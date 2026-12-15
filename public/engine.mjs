@@ -1,3 +1,5 @@
+import { cosmos } from './cosmos.mjs';
+import { surfaces } from './materials.mjs';
 import * as T from '/three.module.js';
 import { system, random, position } from './system.mjs';
 const V = T.Vector3,
@@ -34,7 +36,7 @@ void main(){
  float glow=0.,wet=0.;
  if(kind==0){
  float flame=fb(q*14.+clockDay*4.+h*3.);
- col=mix(vec3(.94,.21,.025),vec3(1.,.98,.65),smoothstep(.28,.64,flame+grain));
+ col=mix(vec3(.83,.065,.002),vec3(1.,.94,.39),smoothstep(.29,.72,flame+grain));
  col+=.44*pow(1.-abs(dot(normalize(world),normalize(cameraPosition-world))),3.);
  }else if(kind==5){
  float band=q.y*68.+h*3.+crag*.3;
@@ -114,7 +116,7 @@ export function rings() {
  void main(){
  float r=length(point);
  float f=.52+.19*sin(310.*r)+.13*sin(78.*r)+.1*sin(937.*r);
- float a=.78*f*smoothstep(1.24,1.4,r)*(1.-smoothstep(1.77,2.03,r));
+ float a=1.54*f*smoothstep(1.24,1.4,r)*(1.-smoothstep(1.77,2.03,r));
  if(r>1.67&&r<1.705)a*=.08;
  vec3 delta=world-modelMatrix[3].xyz;
  float shade=dot(delta,world)>0.&&length(cross(delta,normalize(world)))<length(modelMatrix[0].xyz)?.16:1.;
@@ -163,7 +165,7 @@ export function atmosphere(color) {
 export function engine(canvas, chart, map, notify) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(43, 1, 0.002, 6000);
+    camera = new T.PerspectiveCamera(43, 1, 0.002, 36000);
   function loadSky() {
     if (scene.background) return;
     const sky = new T.TextureLoader().load('/sky.jpg', () => {
@@ -171,7 +173,7 @@ export function engine(canvas, chart, map, notify) {
     });
     sky.colorSpace = T.SRGBColorSpace;
     sky.mapping = T.EquirectangularReflectionMapping;
-    scene.backgroundIntensity = 0.52;
+    scene.backgroundIntensity = 0.18;
     scene.background = sky;
   }
   const rand = random('titan'),
@@ -186,7 +188,8 @@ export function engine(canvas, chart, map, notify) {
   noise.magFilter = noise.minFilter = T.LinearFilter;
   noise.needsUpdate = true;
   const terrain = new T.SphereGeometry(1, 512, 256);
-  const geometry = new T.SphereGeometry(1, 112, 72);
+  const geometry = new T.SphereGeometry(1, 112, 72),
+    low = new T.SphereGeometry(1, 40, 28);
   const orbits = new T.Group();
   scene.add(orbits);
   const circle = new T.BufferGeometry().setFromPoints(
@@ -194,23 +197,76 @@ export function engine(canvas, chart, map, notify) {
   );
   const lines = new T.LineBasicMaterial({
     transparent: true,
-    opacity: 0.27,
-    color: 0x81b3d3,
+    opacity: 0.64,
+    color: 0x0eb4fe,
     depthWrite: false,
   });
-  const belt = new T.Group();
-  scene.add(belt);
-  for (let j = 0; j < 12; j++) {
-    const dots = new T.BufferGeometry(),
-      pts = [];
-    for (let i = 0; i < 470; i++) {
-      const a = rand() * tau,
-        r = 46 + j * 0.78 + rand();
-      pts.push(new V(r * Math.cos(a), rand() - 0.5, r * Math.sin(a)));
-    }
-    dots.setFromPoints(pts);
-    belt.add(new T.Points(dots, new T.PointsMaterial({ color: 0xbba998, size: 0.086 })));
+  const space = cosmos(scene, noise);
+  const textures = surfaces(renderer, () => {
+    dirty = true;
+    if (!browsing && selected?.map) refreshChart = true;
+  });
+  let refreshChart = false;
+  let browsing = false,
+    highlight,
+    card,
+    anchor,
+    previousSeed,
+    previousRevision;
+  const compact = () => Math.min(camera.aspect / 2.05, 1);
+  function panorama(immediate = false, galaxy = false, universe = false) {
+    fly();
+    if (immediate) flight = null;
+    anchor = bodies[0].seed === 'SATURN' && !galaxy && !universe ? bodies[1] : bodies[0];
+    range = universe ? 14500 : galaxy ? 2700 : Math.min(300, 106 / compact());
+    el = universe ? 0.76 : galaxy ? 1.18 : 0.377;
+    az = galaxy ? 0.3 : 0;
   }
+  const surfaceFragment = fragment
+    .replace(
+      'gl_FragColor=vec4(col,1.);',
+      'if(chart&&mapped)col=texture(colorField,coords).rgb;gl_FragColor=vec4(col,1.);',
+    )
+    .replace(
+      'uniform bool chart;',
+      `
+ uniform bool chart,mapped,earth,overview;
+ uniform sampler2D colorField,night,roughness,cloudField,normalField;
+ `,
+    )
+    .replace(
+      'vec3 N=normalize(world-centerPos);',
+      `
+ vec3 N=normalize(world-centerPos);
+ float haze=0.;
+ if(mapped){
+ col=texture(colorField,coords).rgb;
+ col=max(vec3(.002),(col-.28)*1.15+.28);
+ col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.24);
+ if(earth){
+ wet=texture(roughness,coords).r;col*=vec3(.88,1.02,1.23);
+ vec3 bump=texture(normalField,coords).rgb*2.-1.;
+ vec3 tangent=normalize(cross(vec3(0.,1.,0.),N));
+ N=normalize(N+.19*(tangent*bump.x+cross(N,tangent)*bump.y));
+ haze=texture(cloudField,coords+vec2(.036*clockDay,0.)).r;
+ col=mix(col,vec3(1.),haze*.16);
+ tint=vec3(.11,.47,1.);
+ }else if(kind==5&&col.b>col.r)tint=vec3(.12,.75,1.);
+ }
+ `,
+    )
+    .replace(
+      'col=col*(.058+1.23*pow(light,.69))',
+      `
+ if(overview)light=max(light,.89*max(0.,dot(N,normalize(E+vec3(-.6,.64,0.))))*(1.-shadow*.62));
+ col=col*(.08+1.16*pow(light,.7))`,
+    )
+    .replace(
+      'col+=glow*',
+      `
+ if(earth)col+=texture(night,coords).rgb*(1.-smoothstep(0.,.16,light))*(1.-haze);
+ col+=glow*`,
+    );
   const { ringGeo, ringMat } = rings();
   const corona = new T.Mesh(
     new T.PlaneGeometry(34, 34),
@@ -222,40 +278,34 @@ export function engine(canvas, chart, map, notify) {
       depthWrite: false,
       fragmentShader: `
  uniform float time;varying vec2 coords;
- void main(){vec2 p=coords-.5;float a=atan(p.y,p.x);float r=length(p)*4.25;
+ void main(){vec2 p=coords-.5;float a=atan(p.y,p.x);float r=length(p)*8.5;
  float f=sin(21.*a+sin(11.*a+time)*4.+time)+sin(57.*a+time*3.);
- float intensity=exp(-max(0.,r-.96)*(5.8+f))+.16*exp(-r*1.2);
+ float intensity=exp(-max(0.,r-.985)*(6.+1.72*f))+.24*exp(-r*1.12)+.37*exp(-abs(p.y)*200.);
  gl_FragColor=vec4(1.,.48,.13,intensity*(1.-smoothstep(1.6,2.1,r)));}`,
     }),
   );
   scene.add(corona);
-  const galaxy = new T.BufferGeometry(),
-    stars = [],
-    colors = [];
-  for (let i = 0; i < 39000; i++) {
-    const r = 1200 * rand() ** 1.65,
-      a = r * 0.005 + ((i % 4) * tau) / 4 + rand() * 0.45;
-    const heat = rand();
-    colors.push(heat > 0.78 ? 1 : 0.5 + r / 3000, 0.6 + rand() * 0.32, heat > 0.78 ? 0.43 : 1);
-    stars.push(
-      Math.cos(a) * r + rand() * 55 - 27,
-      (rand() - 0.5) * (100 - r * 0.07),
-      Math.sin(a) * r + rand() * 55 - 27,
-    );
-  }
-  galaxy.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  galaxy.setAttribute('position', new T.Float32BufferAttribute(stars, 3));
-  const spiral = new T.Points(
-    galaxy,
-    new T.PointsMaterial({
-      size: 2.1,
-      vertexColors: true,
-      transparent: true,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
-    }),
+
+  const spiral = space.cloud(
+    52000,
+    (i) => {
+      const r = rand() ** 1.3,
+        a = 5 * Math.log(1 + r * 4) + ((i % 3) * tau) / 3 + (rand() - 0.5) * (0.64 + rand() ** 3 * 5);
+      const k = 0.07 + rand() ** 2 * 0.48,
+        x = r * 1200,
+        blue = rand() > 0.21;
+      return [
+        Math.cos(a) * x + (rand() - 0.5) * 109,
+        (rand() - 0.5) * (145 - r * 96),
+        Math.sin(a) * x + (rand() - 0.5) * 109,
+        k * (blue ? 1 - 0.66 * r : 1.55),
+        k * (0.52 - 0.26 * r),
+        k * (blue ? 0.44 + 1.55 * r : 0.23),
+        1 + rand() ** 5 * 8,
+      ];
+    },
+    4140,
   );
-  scene.add(spiral);
   let bodies = [],
     selected,
     days = 0,
@@ -272,14 +322,25 @@ export function engine(canvas, chart, map, notify) {
   const plane = new T.Mesh(new T.PlaneGeometry(2, 2)),
     ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
   ortho.position.z = 1;
-  let scaled = false, dirty = true,
+  let scaled = false,
+    dirty = true,
     previousAspect;
   function resize(w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio, 1.5)) {
     dirty = true;
+    if (!w || !h) return;
     if (arguments.length === 0 && selected && !free && previousAspect && range > selected.size * 2) {
       const ratio = range > 110 ? 1 : 0.71;
       range *= Math.max(1, ratio / (w / h)) / Math.max(1, ratio / previousAspect);
     }
+    if (
+      arguments.length === 0 &&
+      browsing &&
+      anchor &&
+      range < 360 &&
+      previousAspect &&
+      camera.aspect !== w / h
+    )
+      range = Math.min(300, 106 / Math.min(1, w / h / 2.05));
     if (arguments.length === 0) previousAspect = w / h;
     if (arguments.length === 0) scaled = false;
     if (arguments.length === 0) d = Math.min(d, Math.sqrt(4300000 / (w * h)));
@@ -289,7 +350,11 @@ export function engine(canvas, chart, map, notify) {
   }
   addEventListener('resize', () => resize());
   resize();
+  new ResizeObserver(() => {
+    if (canvas.clientWidth && canvas.clientHeight) resize();
+  }).observe(canvas);
   function scan() {
+    refreshChart = false;
     const b = selected;
     plane.material = b.mesh.material;
     const u = plane.material.uniforms;
@@ -300,9 +365,28 @@ export function engine(canvas, chart, map, notify) {
     u.chart.value = false;
     resize();
   }
-  function load(seed, revision, id = 3) {
+  function load(seed, revision, id = 3, overview = false) {
+    if (previousSeed === seed && previousRevision === revision && bodies.length) {
+      browsing = overview;
+      const point = bodies[id] || bodies[1];
+      if (overview) {
+        highlight = selected = point;
+        panorama();
+        textures.release();
+      } else select(point.id);
+      return;
+    }
+    const change = browsing && previousSeed !== seed;
+    previousRevision = revision;
+    previousSeed = seed;
+    browsing = overview;
+    anchor = null;
+    textures.release();
+
     for (const b of bodies) {
+      b.retired = true;
       scene.remove(b.mesh);
+      b.cloud?.material.dispose();
       b.shell?.geometry.dispose();
       b.shell?.material.dispose();
       b.mesh.material.dispose();
@@ -310,10 +394,18 @@ export function engine(canvas, chart, map, notify) {
     orbits.clear();
     bodies = system(seed, revision);
     days = 0;
-    belt.visible = seed !== 'TRAPPIST-1';
+    corona.scale.setScalar(bodies[0].size / 4);
     for (const b of bodies) {
       const k = b.kind ?? b.id;
       const uniforms = {
+        mapped: false,
+        earth: b.name === 'Earth',
+        overview,
+        colorField: null,
+        night: null,
+        roughness: null,
+        cloudField: null,
+        normalField: null,
         relief: false,
         field: noise,
         seed: b.offset,
@@ -329,13 +421,15 @@ export function engine(canvas, chart, map, notify) {
       const mat = new T.ShaderMaterial({
         uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])),
         vertexShader: terrainVertex,
-        fragmentShader: fragment,
+        fragmentShader: surfaceFragment,
       });
       b.mesh = new T.Mesh(geometry, mat);
       b.mesh.scale.setScalar(b.size);
       b.mesh.rotation.order = 'ZXY';
-      b.mesh.rotation.z = b.parent ? 0 : -0.29;
+      b.mesh.rotation.z = b.parent ? 0 : b.name === 'Saturn' ? 0.35 : -0.29;
       scene.add(b.mesh);
+      textures.base(b);
+      if (b.name === 'Earth') b.spin = 2.7;
       if (b.id && (k < 7 || k === 9) && b.atmosphere !== 0) {
         b.shell = atmosphere([1, 2, 5, 9].includes(k) ? [1, 0.42, 0.1] : [0.16, 0.52, 1]);
         b.mesh.add(b.shell);
@@ -345,6 +439,20 @@ export function engine(canvas, chart, map, notify) {
         b.line.scale.setScalar(b.orbit);
         orbits.add(b.line);
       }
+      if (b.name === 'Earth') {
+        const layer = new T.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          vertexShader: vertex,
+          uniforms: { cloud: b.mesh.material.uniforms.cloudField, daylight: { value: new V() } },
+          fragmentShader: `
+ varying vec2 coords;varying vec3 world;uniform sampler2D cloud;uniform vec3 daylight;
+ void main(){float c=texture(cloud,coords).r;float sun=max(0.,dot(normalize(world-daylight),normalize(-world)));gl_FragColor=vec4(vec3(.94,.98,1.)*(.06+sun),.75*c); }`,
+        });
+        b.cloud = new T.Mesh(geometry, layer);
+        b.cloud.scale.setScalar(1.009);
+        b.mesh.add(b.cloud);
+      }
       if (b.rings || (!b.kind && b.id === 5)) {
         const ring = new T.Mesh(ringGeo, ringMat);
         ring.rotation.x = Math.PI / 2;
@@ -352,7 +460,17 @@ export function engine(canvas, chart, map, notify) {
       }
     }
     update();
-    select(bodies[id] ? id : 1, true);
+    if (browsing) {
+      selected = highlight = bodies[id] || bodies[1];
+      panorama(true);
+      if (change) {
+        flight = {
+          start: performance.now(),
+          from: anchor.mesh.position.clone().add(new V(35, 170, 510)),
+          look: anchor.mesh.position.clone(),
+        };
+      }
+    } else select(bodies[id] ? id : 1, true);
   }
   function update() {
     for (const b of bodies) {
@@ -365,7 +483,13 @@ export function engine(canvas, chart, map, notify) {
       }
       u.centerPos.value.copy(p);
       b.shell?.material.uniforms.lightDir.value.copy(p).normalize().negate();
-      b.mesh.rotation.y = b.parent ? -b.phase - (days * tau) / b.period : (days * 24 * tau) / b.day;
+      b.mesh.rotation.y = b.parent
+        ? -b.phase - (days * tau) / b.period
+        : (b.spin || 0) + ((days * 24 * tau) / b.day) * (['Venus', 'Uranus'].includes(b.name) ? -1 : 1);
+      if (b.cloud) {
+        b.cloud.rotation.y = -tau * days * 0.036;
+        b.cloud.material.uniforms.daylight.value.copy(p);
+      }
       u.clockDay.value = days;
     }
     for (const b of bodies.slice(1)) {
@@ -386,7 +510,8 @@ export function engine(canvas, chart, map, notify) {
         }
       }
     }
-    belt.children.forEach((g, i) => (g.rotation.y = (-tau * days) / (365.25 * (2.1 + i * 0.1) ** 1.5)));
+    space.update(days, previousSeed);
+    spiral.rotation.y = days * 0.14;
     corona.material.uniforms.time.value = days * 63;
   }
   function fly() {
@@ -396,6 +521,7 @@ export function engine(canvas, chart, map, notify) {
     keys.clear();
   }
   function select(id, instant = false) {
+    anchor = null;
     selected = bodies[id];
     fly();
     if (instant) flight = null;
@@ -406,10 +532,15 @@ export function engine(canvas, chart, map, notify) {
     scan();
     notify(selected, bodies);
   }
-  function wide(galactic) {
+  function wide(galactic, universe = false) {
+    if (browsing) {
+      panorama(false, galactic, universe);
+      return;
+    }
+    anchor = null;
     fly();
     selected = bodies[0];
-    range = (galactic ? 2550 : 242) / Math.min(1, camera.aspect);
+    range = (universe ? 14500 : galactic ? 2550 : 242) / Math.min(1, camera.aspect);
     el = galactic ? 1.12 : 0.94;
     az = 0.3;
     scan();
@@ -421,7 +552,7 @@ export function engine(canvas, chart, map, notify) {
       camera.translateZ((factor - 1) * Math.max(0.05, clearance()));
       return;
     }
-    range = T.MathUtils.clamp(range * factor, selected.size * 1.006, 3400);
+    range = T.MathUtils.clamp(range * factor, (anchor || selected).size * 1.006, 17000);
   }
   function clearance() {
     return Math.min(...bodies.map((b) => camera.position.distanceTo(b.mesh.position) - b.size));
@@ -429,7 +560,8 @@ export function engine(canvas, chart, map, notify) {
   function pilot() {
     dirty = true;
     if (free) {
-      select(selected.id);
+      if (browsing) panorama();
+      else select(selected.id);
       return;
     }
     flight = null;
@@ -442,10 +574,12 @@ export function engine(canvas, chart, map, notify) {
     g.clearRect(0, 0, 320, 220);
     for (const b of bodies) {
       const p = b.mesh.position;
-      const r = b.orbit * 1.19;
-      b.x = 160 + p.x * 1.19;
-      b.y = 110 + p.z * 1.19;
-      if (!b.parent) {
+      const base = previousSeed === 'SATURN' ? bodies[1].mesh.position : new V();
+      if (previousSeed === 'SATURN' && !b.id) continue;
+      const r = (b.name === 'Saturn' && previousSeed === 'SATURN' ? 0 : b.orbit) * 1.19;
+      b.x = 160 + (p.x - base.x) * 1.19;
+      b.y = 110 + (p.z - base.z) * 1.19;
+      if (previousSeed === 'SATURN' || !b.parent) {
         g.strokeStyle = '#89bedd4a';
         g.beginPath();
         g.ellipse(160, 110, r, r, 0, 0, tau);
@@ -466,7 +600,7 @@ export function engine(canvas, chart, map, notify) {
   map.onclick = (e) => {
     const dist = (b) =>
       Math.hypot(b.x - (e.offsetX * 320) / map.clientWidth, b.y - (e.offsetY * 220) / map.clientHeight);
-    const b = bodies.slice().sort((a, b) => dist(a) - dist(b))[0];
+    const b = bodies.filter((b) => Number.isFinite(b.x)).sort((a, b) => dist(a) - dist(b))[0];
     if (dist(b) < 20) select(b.id);
   };
   const pointers = new Map();
@@ -503,12 +637,31 @@ export function engine(canvas, chart, map, notify) {
   canvas.onpointerup = (e) => {
     pointers.delete(e.pointerId);
     if (moved) return;
-    ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: 1 - (e.clientY / innerHeight) * 2 }, camera);
+    if (camera.position.length() > 850 && browsing) {
+      panorama(false, camera.position.length() > 5600);
+      return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    ray.setFromCamera(
+      {
+        x: (2 * (e.clientX - rect.left)) / rect.width - 1,
+        y: 1 - (2 * (e.clientY - rect.top)) / rect.height,
+      },
+      camera,
+    );
     const hit = ray.intersectObjects(
       bodies.map((b) => b.mesh),
       false,
     )[0];
-    if (hit) select(bodies.findIndex((b) => b.mesh === hit.object));
+    if (hit) {
+      const id = bodies.findIndex((b) => b.mesh === hit.object);
+      if (browsing) {
+        highlight = bodies[id];
+        card(highlight);
+        dirty = true;
+      } else select(id);
+    }
   };
   canvas.onwheel = (e) => {
     e.preventDefault();
@@ -535,12 +688,21 @@ export function engine(canvas, chart, map, notify) {
       );
       slow = 0;
     }
-    const dt = Math.min(0.25, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
     last = now;
-    if (!dirty && !free && !flight && !speed) return;
+    if (!dirty && !free && !flight && !speed && !keys.size) return;
     dirty = false;
+    if (refreshChart && !browsing) scan();
     days += dt * speed;
     update();
+    if (!free) {
+      az += dt * (Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight')));
+      el = T.MathUtils.clamp(
+        el + dt * (Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'))),
+        -1.56,
+        1.56,
+      );
+    }
     if (free) {
       const step = Math.max(0.08, clearance()) * dt * (keys.has('ShiftLeft') ? 4 : 1);
       const axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
@@ -557,7 +719,7 @@ export function engine(canvas, chart, map, notify) {
       }
       camera.getWorldDirection(focus).multiplyScalar(Math.max(1, clearance())).add(camera.position);
     } else {
-      focus.copy(selected.mesh.position);
+      focus.copy((anchor || selected).mesh.position);
       target.setFromSphericalCoords(range, Math.PI / 2 - el, az).add(focus);
       if (flight) {
         const t = T.MathUtils.smootherstep(now - flight.start, 0, 1450);
@@ -569,39 +731,82 @@ export function engine(canvas, chart, map, notify) {
       }
       camera.position.copy(target);
       camera.lookAt(focus);
-      if (!flight && selected.id && (selected.kind ?? selected.id) !== 5)
+      if (!flight && !anchor && selected.id && (selected.kind ?? selected.id) !== 5)
         camera.rotateX(1.37 * (1 - T.MathUtils.smoothstep(range / selected.size, 1.006, 1.19)));
     }
     corona.quaternion.copy(camera.quaternion);
     const distance = camera.position.length();
-    spiral.visible = distance > 290;
-    spiral.material.opacity = T.MathUtils.smoothstep(distance, 290, 1050);
+    spiral.visible = distance > 525;
+
+    if (!browsing && !free && !anchor && range < selected.size * 12) space.belt.visible = false;
+    space.far.visible = distance > 5100;
+
     orbits.visible = show && distance < 800;
     camera.near = Math.max(0.0005, Math.min(1, clearance() * 0.01));
     camera.updateProjectionMatrix();
     for (const b of bodies) {
       const near = camera.position.distanceTo(b.mesh.position) < 1.9 * b.size;
-      b.mesh.geometry = near ? terrain : geometry;
+      b.mesh.geometry = near
+        ? terrain
+        : camera.position.distanceTo(b.mesh.position) > b.size * 38
+          ? low
+          : geometry;
       b.mesh.material.uniforms.relief.value = near;
-      if (b.line) b.line.visible = free || selected !== b || range > 10 * b.size;
+      if (b.cloud) b.cloud.visible = camera.position.distanceTo(b.mesh.position) > b.size * 1.014;
+      if (b.line)
+        b.line.visible =
+          (free || !!anchor || selected !== b || range > 10 * b.size) &&
+          !(browsing && previousSeed === 'SATURN' && b.id === 1);
+      b.mesh.material.uniforms.overview.value = browsing && range > 54;
     }
+    textures.focus(browsing || range > 100 ? null : selected, range < selected.size * 2);
     renderer.render(scene, camera);
-    radar();
+    if (browsing) {
+      const tag = document.getElementById('marker');
+      const p = highlight.mesh.position.clone().project(camera);
+      tag.hidden = p.z > 1 || p.z < 0 || Math.abs(p.x) > 0.98 || Math.abs(p.y) > 0.97 || distance > 900;
+      if (!tag.hidden) {
+        tag.style.left = (p.x + 1) * 50 + '%';
+        tag.style.top = (1 - p.y) * 50 + '%';
+      }
+      document.getElementById('elapsed').textContent = 'D + ' + days.toFixed(3);
+    } else radar();
     document.getElementById('clock').textContent = 'D + ' + days.toFixed(3);
     document.getElementById('mode').textContent = free
       ? 'Free flight'
-      : distance > 800
-        ? 'Galaxy'
-        : range > 110
-          ? 'System'
-          : range < selected.size * 1.14
-            ? 'Surface'
-            : 'Orbit';
+      : distance > 5600
+        ? 'Universe'
+        : distance > 800
+          ? 'Galaxy'
+          : range > 110
+            ? 'System'
+            : range < selected.size * 1.14
+              ? 'Surface'
+              : 'Orbit';
     const pilot = document.getElementById('pilot');
     if (pilot.ariaPressed !== String(free)) pilot.setAttribute('aria-pressed', free);
   }
   renderer.setAnimationLoop(frame);
   return {
+    overview(seed, rev, id, onPick) {
+      card = onPick;
+      resize();
+      load(seed, rev, id, true);
+      card(highlight);
+      return bodies;
+    },
+    mark(id) {
+      highlight = bodies[id];
+      card(highlight);
+      dirty = true;
+    },
+    active() {
+      return bodies;
+    },
+    recenter() {
+      panorama();
+    },
+    resize,
     enable(v) {
       enabled = v;
       if (v) loadSky();

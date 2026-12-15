@@ -7,7 +7,7 @@
     <link rel="preload" href="/orbitron.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/common.css" />
     <link rel="modulepreload" href="/three.module.js" />
-    <link rel="preload" href="/basin.webp" as="image" />
+    <link rel="preload" href="/lakes.webp" as="image" />
     <title>TITAN · Planetary Engine</title>
     <link rel="stylesheet" href="/style.css" />
     <link rel="modulepreload" href="/three.module.js" />
@@ -23,118 +23,169 @@
     </script>
     <div id="deck">
       <div class="mast">
-        <a class="brand" href="/" aria-label="Titan Origins"><img src="/titan.svg" alt="TITAN" />Origins</a>
-        <nav class="panel">
-          <button data-glyph="home" data-cmd="explore">Explore</button
-          ><button data-glyph="box" data-cmd="build">Build Worlds</button
-          ><button data-glyph="orbit" data-cmd="simulation">Simulations</button
-          ><button data-glyph="ship" data-cmd="find">Discoveries</button
-          ><button data-glyph="lab" data-cmd="lab">Lab</button
-          ><button data-glyph="group" data-cmd="community">Community</button>
+        <a class="brand" href="/" aria-label="Titan Origins"><img src="/titan.svg" alt="TITAN" />Origins</a
+        ><span class="version">Exploration App</span>
+        <nav>
+          <button data-glyph="orbit" data-cmd="explore">Explore</button
+          ><button data-glyph="target" data-cmd="find">Discoveries</button
+          ><button data-glyph="lab" data-cmd="simulation">Simulations</button
+          ><button data-glyph="atom" data-cmd="lab">Lab</button
+          ><button data-glyph="box" data-cmd="build">Build</button
+          ><button data-glyph="flag" data-cmd="missions">Missions</button>
         </nav>
-        <button data-cmd="wallet" class="amber" data-icon="wallet" id="linkWallet">Connect Wallet</button>
+        <button id="solana" data-cmd="network"><i></i>Solana</button>
+        <button data-cmd="wallet" class="amber" data-icon="wallet" id="linkWallet">Connect Phantom</button>
       </div>
       <div class="console">
         <div class="rail panel">
-          <button data-glyph="orbit" data-cmd="explore">Explore</button
-          ><button data-glyph="box" data-cmd="mine">My Worlds</button
-          ><button data-glyph="gear" data-cmd="build">Builder</button
-          ><button data-glyph="orbit" data-cmd="simulation">Simulations</button
-          ><button data-glyph="lab" data-cmd="lab">Science Lab</button
-          ><button data-glyph="pin" data-cmd="find">Discoveries</button
-          ><button data-glyph="ship" data-cmd="missions">Missions</button
-          ><button data-glyph="gift" data-cmd="rewards">Rewards</button>
+          <button data-glyph="galactic" data-cmd="universe">Universe Map</button
+          ><button data-glyph="stars" data-cmd="systems">Star Systems</button
+          ><button data-glyph="globe" data-cmd="planets">Planets</button
+          ><button data-glyph="moon" data-cmd="moons">Moons</button
+          ><button data-glyph="orbit" data-cmd="exo">Exoplanets</button
+          ><button data-glyph="atom" data-cmd="anomalies">Anomalies</button
+          ><button data-glyph="star" data-cmd="bookmarks">Bookmarks</button
+          ><button data-glyph="group" data-cmd="mine">My Discoveries</button>
         </div>
-        <div class="scene panel">
-          <div class="orbit"><canvas id="backdrop"></canvas></div>
-          <img data-first class="suit" src="/suit.webp" alt="" />
-          <div class="feature">
-            <small>Featured exploration</small>
-            <h1>Titan</h1>
-            <h3>Saturn’s enigmatic moon</h3>
-            <p></p>
-            <button class="amber" id="launch">▶ Explore Titan</button>
-          </div>
-          <div class="inset">
-            <div class="panel" id="facts"></div>
-            <button class="panel molecular" data-cmd="lab">
-              <h4 data-glyph="atom">Molecular analysis</h4>
-              <canvas class="molecule" aria-label="CH₂NH model"></canvas><span>CH₂NH · Methanimine</span>
-            </button>
+        <div class="mainstage">
+          <div id="space">
+            <canvas id="planet" aria-label="Interactive planetary system"></canvas>
+            <button id="marker" aria-label="Explore selected body"><span></span></button>
+            <div class="control">
+              <button data-cmd="galaxy" data-glyph="galactic" title="Galaxy"></button
+              ><button data-cmd="recenter" data-icon="center" title="Center system"></button
+              ><button data-cmd="zoomOut" data-icon="minus" title="Zoom out"></button
+              ><button data-cmd="zoomIn" data-icon="plus" title="Zoom in"></button
+              ><button data-cmd="pause" id="halt" data-icon="pause" title="Pause"></button
+              ><select id="rate" aria-label="Time scale"></select
+              ><span id="elapsed"></span><button data-cmd="full" title="Full screen" data-icon="full"></button
+              ><button data-cmd="clean" title="Hide panels (H)" data-glyph="eye"></button>
+            </div>
+            <div class="scale">Adapted scale · Simulated motion</div>
           </div>
           <div id="destinations">
-            <button id="back" aria-label="Previous destination">‹</button>
-            <div id="objects"></div>
-            <button data-cmd="more">＋<br />More</button
-            ><button id="forward" aria-label="Next destination">›</button>
+            <button id="back" aria-label="Previous system">‹</button>
+            <div id="systems"></div>
+            <button id="forward" aria-label="Next system">›</button>
           </div>
         </div>
-        <div class="builder panel" id="builder">
-          <h4 data-glyph="box">World builder</h4>
-          <div class="sphere">
-            <button id="prior" aria-label="Previous preset">‹</button><canvas id="model"></canvas
-            ><button id="after" aria-label="Next preset">›</button>
-          </div>
-          <div class="tabs">
-            <button>Planet</button><button>Atmosphere</button><button>Geology</button><button>Life</button>
-          </div>
-          <div class="fields">
-            <div id="raw"></div>
-            <div hidden>
-              <label
-                >Gas mix<select id="mix">
-                  <option>N₂ – O₂</option>
-                  <option>CO₂ – N₂</option>
-                  <option>N₂ – CH₄</option>
-                  <option>H₂ – He</option>
-                </select></label
-              >
-              <div id="gas"></div>
-              <p>Density controls cloud cover. A value of zero models a vacuum.</p>
+        <div class="science panel">
+          <div class="vista">
+            <button id="bookmark" data-glyph="star" title="Bookmark" aria-label="Bookmark selection"></button>
+            <div>
+              <h2></h2>
+              <span></span>
             </div>
-            <div hidden>
-              <div id="rocks"></div>
-              <label>Planetary rings<input type="checkbox" id="ring" /></label
-              ><button id="shuffle" data-icon="spark">New terrain</button>
-            </div>
-            <div hidden id="life"></div>
+            <small></small>
           </div>
-          <button class="amber" id="generate" data-glyph="box">Generate world</button>
+          <div class="sections">
+            <button>Overview</button><button>Atmosphere</button><button>Surface</button
+            ><button>Chemistry</button>
+          </div>
+          <div class="readouts">
+            <canvas id="portrait" aria-label="Rotating preview"></canvas>
+            <div id="facts"></div>
+          </div>
+          <div class="findings">
+            <h4 data-glyph="flag">Key findings</h4>
+            <div id="insights"></div>
+          </div>
+          <button id="launch" class="amber">Explore Titan</button>
         </div>
       </div>
       <div class="lower">
-        <div class="panel finding">
-          <h4 data-glyph="atom">Latest discovery</h4>
-          <canvas class="molecule"></canvas>
-          <div>
-            <h3>Methanimine on Titan</h3>
-            <p>A chemical clue in the search for pathways to life.</p>
-            <a class="source" href="https://doi.org/10.3847/2041-8213/aec21c" target="_blank" rel="noopener"
-              >Read the study ↗</a
+        <button class="panel journey" data-cmd="travel">
+          <span><b>Explore</b>Travel, orbit and explore real and simulated worlds.</span>
+        </button>
+        <button class="panel simcard" data-cmd="simulation">
+          <canvas id="climate"></canvas
+          ><span><b>Simulate</b>Test atmospheric conditions and habitability.</span>
+        </button>
+        <button class="panel biocard" data-cmd="find">
+          <canvas id="helix"></canvas><span><b>Discover</b>Review scientific findings and anomalies.</span>
+        </button>
+        <button class="panel create" data-cmd="build">
+          <canvas id="buildOrb"></canvas><span><b>Build Worlds</b>Create your own planets and systems.</span>
+        </button>
+      </div>
+      <div class="bar panel">
+        <button data-glyph="layers" data-cmd="index">Cosmic Index <span id="cosmic"></span></button>
+        <button data-glyph="galactic" data-cmd="systems">Systems <span id="nSystems"></span></button>
+        <button data-glyph="globe" data-cmd="planets">Planets <span id="nPlanets"></span></button>
+        <button data-glyph="moon" data-cmd="moons">Moons <span id="nMoons"></span></button>
+        <button data-glyph="lab" data-cmd="mine">Discoveries <span id="nFound"></span></button>
+        <button class="mission" data-glyph="flag" data-cmd="missions">
+          Missions <span></span><progress max="5" hidden></progress>
+        </button>
+        <time id="utc"></time>
+      </div>
+    </div>
+    <button id="showPanels" data-glyph="eye" title="Restore panels (H)" aria-label="Restore panels"></button>
+    <dialog id="workshop">
+      <button class="close" title="Close" data-icon="close"></button>
+      <div class="builder panel" id="builder">
+        <h4 data-glyph="box">World builder</h4>
+        <div class="sphere">
+          <button id="prior" aria-label="Previous preset">‹</button><canvas id="model"></canvas
+          ><button id="after" aria-label="Next preset">›</button>
+        </div>
+        <div class="tabs">
+          <button>Planet</button><button>Atmosphere</button><button>Geology</button><button>Life</button
+          ><button>System</button>
+        </div>
+        <div class="fields">
+          <div id="raw"></div>
+          <div hidden>
+            <label
+              >Gas mix<select id="mix">
+                <option>N₂ – O₂</option>
+                <option>CO₂ – N₂</option>
+                <option>N₂ – CH₄</option>
+                <option>H₂ – He</option>
+              </select></label
+            >
+            <div id="gas"></div>
+            <p>Density controls cloud cover. A value of zero models a vacuum.</p>
+          </div>
+          <div hidden>
+            <div id="rocks"></div>
+            <label>Planetary rings<input type="checkbox" id="ring" /></label
+            ><button id="shuffle" data-icon="spark">New terrain</button>
+          </div>
+          <div hidden id="life"></div>
+          <div hidden>
+            <label>Seed<input id="terrainSeed" maxlength="20" /></label
+            ><label
+              >Stellar mass<select id="stellar">
+                <option value="1">1 M☉</option>
+                <option value=".6">0.6 M☉</option>
+                <option value="1.5">1.5 M☉</option>
+              </select></label
+            ><label
+              >Orbit scale<select id="spacing">
+                <option value="1">1 ×</option>
+                <option value=".75">0.75 ×</option>
+                <option value="1.35">1.35 ×</option>
+              </select></label
+            ><label
+              >Moons<select id="lunar">
+                <option>2</option>
+                <option>1</option>
+                <option>0</option>
+              </select></label
             >
           </div>
         </div>
-        <div class="panel simulation">
-          <h4 data-glyph="orbit">Planetary simulator</h4>
-          <div>
-            <p>Run a simulation of orbits, eclipses and alien environments.</p>
-            <button data-cmd="simulation" class="amber">Launch simulation ▶</button>
-          </div>
-        </div>
-        <button class="panel mission" data-cmd="missions">
-          <h4 data-glyph="ship">Mission: Origins</h4>
-          <p>Explore worlds and complete scientific challenges to earn a local badge.</p>
-          <progress max="5" value="0"></progress> <span></span>
-        </button>
+        <button class="amber" id="generate" data-glyph="box">Generate world</button>
       </div>
-    </div>
+    </dialog>
+    <div hidden class="molecular"><canvas class="molecule"></canvas><span></span></div>
     <dialog id="detail">
       <button class="close" title="Close" data-icon="close"></button><small>Mission control</small>
       <h2></h2>
       <div id="content"></div>
     </dialog>
 
-    <canvas id="planet" aria-label="Interactive planetary system"></canvas>
     <header>
       <a href="/" title="Titan Origins home"
         ><svg viewBox="0 0 42 42" width="43" fill="none" stroke="currentColor" stroke-width="2">
@@ -147,7 +198,8 @@
       <div class="link"><i></i> Simulation online</div>
       <button id="archive" data-icon="folder">Worlds</button>
       <button id="wallet" aria-label="Connect Phantom" data-icon="wallet">Connect Phantom</button>
-      <button id="full" title="Toggle fullscreen" data-icon="full"></button>
+      <button title="Hide panels (H)" data-cmd="clean" data-glyph="eye" id="hidehud"></button
+      ><button id="full" title="Toggle fullscreen" data-icon="full"></button>
     </header>
     <section id="catalog">
       <small>System navigator</small>
@@ -179,7 +231,8 @@
     <footer>
       <div id="hint"></div>
       <div class="dock">
-        <button id="galaxy" title="Galaxy view" data-icon="galaxy"></button>
+        <button id="universeView" title="Universe" data-glyph="galactic"></button
+        ><button id="galaxy" title="Galaxy view" data-icon="galaxy"></button>
         <button id="system" title="System view" data-icon="orbit"></button>
         <button id="center" title="Focus selection" data-icon="center"></button>
         <button id="pilot" title="Free flight" data-icon="pilot"></button>

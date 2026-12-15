@@ -24,7 +24,7 @@ async function verifyMint() {
 }
 import { gzipSync } from 'node:zlib';
 const compressed = new Map();
-import { system } from './public/system.mjs';
+import { system, hosts } from './public/system.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { randomBytes, createPublicKey, verify, createHash } from 'node:crypto';
@@ -171,11 +171,7 @@ const server = http.createServer(async (req, res) => {
       );
       if (!row) return send(404, { error: 'Publish your world first' });
       const snapshot = JSON.parse(row.data);
-      if (
-        ['SOL', 'TRAPPIST-1'].includes(snapshot.seed) ||
-        snapshot.seed.startsWith('BUILD~') ||
-        (snapshot.bodyId ?? 3) !== 3
-      )
+      if (hosts.includes(snapshot.seed) || snapshot.seed.startsWith('BUILD~') || (snapshot.bodyId ?? 3) !== 3)
         return send(400, { error: 'Only Aurelia qualifies' });
       const score = generate(snapshot.seed, snapshot.revision).habitability;
       if (score < 65) return send(400, { error: 'Minimum habitability is 65' });
@@ -200,7 +196,7 @@ const server = http.createServer(async (req, res) => {
         if (
           !Number.isInteger(bodyId) ||
           bodyId < 0 ||
-          bodyId > 8 ||
+          bodyId > 24 ||
           typeof seed !== 'string' ||
           seed.length > 80 ||
           !seed.length ||
@@ -237,6 +233,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET') {
       const files = {
+        '/cosmos.mjs': ['cosmos.mjs', 'text/javascript'],
+        '/materials.mjs': ['materials.mjs', 'text/javascript'],
+        '/archive.mjs': ['archive.mjs', 'text/javascript'],
+        '/explore.webp': ['explore.webp', 'image/webp'],
         '/basin.webp': ['basin.webp', 'image/webp'],
         '/suit.webp': ['suit.webp', 'image/webp'],
         '/rover.webp': ['rover.webp', 'image/webp'],
@@ -269,6 +269,7 @@ const server = http.createServer(async (req, res) => {
         '/app.mjs': ['app.mjs', 'text/javascript'],
         '/style.css': ['style.css', 'text/css'],
       };
+      if (/^\/maps\/[a-z_0-9]+\.webp$/.test(path)) files[path] = [path.slice(1), 'image/webp'];
       if (files[path]) {
         const [file, type] = files[path];
         const compress = type.startsWith('text/') && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
@@ -287,7 +288,9 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, {
           'Content-Type': type,
           'X-Content-Type-Options': 'nosniff',
-          'Cache-Control': 'no-store, max-age=0, must-revalidate',
+          'Cache-Control': path.startsWith('/maps/')
+            ? 'public, max-age=86400'
+            : 'no-store, max-age=0, must-revalidate',
           'X-Titan-Revision': process.env.RENDER_GIT_COMMIT || 'local',
         });
         return res.end(data);

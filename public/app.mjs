@@ -1,3 +1,4 @@
+import { hosts } from './system.mjs';
 import { mount } from './deck.mjs';
 import { engine } from './engine.mjs';
 const $ = (id) => document.getElementById(id);
@@ -56,10 +57,12 @@ function display(b, bodies) {
   current = b;
   world = bodies[0].seed ? bodies[0] : bodies[3];
   $('list').replaceChildren();
-  for (const id of bodies.length === 9 ? [0, 1, 2, 3, 7, 4, 5, 8, 6] : bodies.map((b) => b.id)) {
+  for (const id of !bodies[0].seed && bodies.length === 9
+    ? [0, 1, 2, 3, 7, 4, 5, 8, 6]
+    : bodies.map((b) => b.id)) {
     const item = bodies[id],
       btn = document.createElement('button');
-    btn.style.setProperty('--color', colors[id]);
+    btn.style.setProperty('--color', colors[id % colors.length]);
     btn.className = item.parent ? 'moon' : '';
     btn.innerHTML = '<em></em>' + item.name + '<span>' + String(id).padStart(2, '0') + '</span>';
     btn.setAttribute('aria-pressed', id === b.id);
@@ -89,7 +92,11 @@ function display(b, bodies) {
         : (b.distance / 149597870.7).toFixed(3) + ' AU',
       Period: b.period.toFixed(2) + ' d',
       Speed: ((2 * Math.PI * b.distance) / (b.period * 86400)).toFixed(2) + ' km/s',
-      ...(b.kind === 9 ? { Lakes: 'CH₄ · C₂H₆' } : (b.kind ?? b.id) !== 5 ? { Water: b.water + '%' } : {}),
+      ...(b.kind === 9
+        ? { Lakes: 'CH₄ · C₂H₆' }
+        : (b.kind ?? b.id) !== 5
+          ? { Water: b.exo ? 'Unknown' : b.water + '%' }
+          : {}),
     });
   $('stats').replaceChildren();
   for (const [key, value] of Object.entries(stats)) {
@@ -114,8 +121,17 @@ function display(b, bodies) {
         '"></meter>'
       : '';
   $('maptitle').textContent =
-    ((b.kind ?? b.id) === 5 ? 'Cloud bands' : b.id ? 'Topography' : 'Plasma field') + '   ↗';
+    (b.map
+      ? 'Surface imagery'
+      : (b.kind ?? b.id) === 5
+        ? 'Cloud bands'
+        : b.id
+          ? 'Topography'
+          : 'Plasma field') + '   ↗';
   $('name').placeholder = b.name;
+  document.dispatchEvent(
+    new CustomEvent('visit', { detail: { seed: world.seed, rev: world.revision, id: b.id, name: b.name } }),
+  );
   $('generation').textContent = 'Generation ' + world.revision + ' · ' + b.name;
 }
 let sim;
@@ -128,8 +144,11 @@ try {
 }
 function select(seed, rev = 0, id = 3) {
   $('status').textContent = '';
-  sim.load(seed, rev, seed === 'TRAPPIST-1' && id === 3 ? 1 : id);
-  $('evolve').hidden = ['SOL', 'TRAPPIST-1'].includes(seed);
+  document.body.prepend($('planet'));
+  document.body.classList.remove('bridge', 'clean');
+  sim.resize();
+  sim.load(seed, rev, id);
+  $('evolve').hidden = hosts.includes(seed);
   document.body.classList.remove('bridge', 'nav', 'info');
   window.scrollTo(0, 0);
   sim.enable(true);
@@ -174,6 +193,10 @@ action('terrain', () => {
         : current.id && (current.kind ?? current.id) !== 5
           ? 'Estimated water content ' + current.water + '%.'
           : '');
+  if (current.map)
+    d.querySelector('p').textContent =
+      'Equirectangular color map. Solar System Scope · CC BY 4.0. NASA-based imagery with reconstructed regions and adjusted colors. This layer shows reflectance and visible features, not measured elevations.';
+  d.querySelector('.legend').hidden = !!current.map;
   d.showModal();
 });
 action('full', async () =>
@@ -184,6 +207,7 @@ for (const id of ['info', 'nav'])
     document.body.classList.remove(id === 'info' ? 'nav' : 'info');
     document.body.classList.toggle(id);
   });
+action('universeView', () => sim.wide(true, true));
 action('galaxy', () => sim.wide(true));
 action('system', () => sim.wide(false));
 action('overview', () => sim.wide(false));

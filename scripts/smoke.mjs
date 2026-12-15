@@ -30,6 +30,17 @@ try {
   assert.equal((await post('challenge', {}, 'http://invalid.local')).status, 403);
   assert.equal((await post('login', { nonce: 'invalid', signature: '' })).status, 401);
   assert.equal((await fetch(base + '/server.mjs')).status, 404);
+  // Inspect the Three.js meshes only in the isolated browser test.
+  await p.route('**/app.mjs', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body:
+        (await response.text()) +
+        '\nwindow.readEngineForTest=()=>sim.active().map(b=>[b.name,b.mesh.rotation.y,...b.mesh.position.toArray()])',
+    });
+  });
+
   await p.goto(base);
   await p.waitForSelector('.boot', { state: 'detached' });
   await click('#learn');
@@ -41,24 +52,83 @@ try {
   await p.keyboard.press('Escape');
   await click('header a[href="/app"]');
   await p.waitForSelector('.boot', { state: 'detached' });
-  for (const cmd of ['mine', 'community', 'find', 'lab', 'missions', 'rewards']) {
+  for (const cmd of [
+    'mine',
+    'find',
+    'lab',
+    'missions',
+    'systems',
+    'planets',
+    'moons',
+    'exo',
+    'anomalies',
+    'bookmarks',
+    'network',
+    'index',
+  ]) {
     await click('[data-cmd="' + cmd + '"]');
     await p.waitForSelector('#detail[open]');
     await p.keyboard.press('Escape');
   }
+  await click('[data-cmd="simulation"]');
+  const prev = await value('#result');
+  await p.locator('#albedo').press('ArrowRight');
+  assert.notEqual(await value('#result'), prev);
+  await p.keyboard.press('Escape');
+  await click('#bookmark');
+  await click('[data-cmd="bookmarks"]');
+  assert.match(await value('#rows'), /Titan/);
+  await click('#rows button');
   await click('#forward');
   await click('#back');
-  for (const [i, title] of ['Titan', 'Enceladus', 'Europa', 'Ganymede', 'Mars', 'TRAPPIST-1e'].entries()) {
-    await p.locator('#objects button').nth(i).click();
+  for (const [i, title] of [
+    'Titan',
+    'Titan',
+    'TRAPPIST-1e',
+    'Kepler-186b',
+    'Proxima Centauri d',
+    'LHS 1140 c',
+  ].entries()) {
+    await p.locator('#systems button').nth(i).click();
+    await wait(1550);
+    const readFrame = () => p.evaluate(() => window.readEngineForTest());
+    const start = await readFrame();
+    await wait(480);
+    const end = await readFrame();
+    assert.equal(start.length, [14, 9, 8, 6, 3, 3][i]);
+    for (let n = 0; n < start.length; n++) {
+      assert.notEqual(start[n][1], end[n][1], start[n][0] + ' rotation');
+      if (n > 0) assert.notDeepEqual(start[n].slice(2), end[n].slice(2), start[n][0] + ' orbit');
+    }
+    console.log('Animated', start.map((b) => b[0]).join(', '));
+
+    assert.equal(await value('.vista h2'), title);
+    for (const tab of await p.locator('.sections button').all()) await tab.click();
     await click('#launch');
     assert.equal(await value('#target h1'), title);
     await click('#return');
   }
-  console.log('Landing, dialogs and catalog passed');
+  await click('#systems button');
+  await click('[data-cmd="clean"]');
+  await click('#showPanels');
+  await click('#halt');
+  await wait(300);
+  const frozen = await p.evaluate(() => window.readEngineForTest());
+  const time = await value('#elapsed');
+  await wait(350);
+  assert.equal(time, await value('#elapsed'));
+  assert.deepEqual(frozen, await p.evaluate(() => window.readEngineForTest()));
+  await click('#halt');
+  await click('[data-cmd="build"]');
+  console.log('Universe navigation, catalog, science tabs, bookmark and energy model passed');
   await click('#after');
   await click('#prior');
   for (const tab of await p.locator('.tabs button').all()) await tab.click();
+  await p.selectOption('#stellar', '.6');
+  await p.selectOption('#spacing', '1.35');
+  await p.selectOption('#lunar', '1');
   await click('#generate');
+  assert.equal(await p.locator('#list button').count(), 8);
   await click('#terrain');
   await p.keyboard.press('Escape');
   await click('#pause');

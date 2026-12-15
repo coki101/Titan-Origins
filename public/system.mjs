@@ -1,3 +1,5 @@
+import { archive } from './archive.mjs';
+export const hosts = ['SOL', 'SATURN', 'TRAPPIST-1', 'Kepler-186', 'Proxima Cen', 'LHS 1140'];
 import { generate, design } from './model.mjs';
 export function random(key) {
   let n = 1779033703;
@@ -11,7 +13,7 @@ export function random(key) {
 }
 export const period = (km, mass) => (2 * Math.PI * Math.sqrt(km ** 3 / (6.6743e-20 * mass))) / 86400;
 export function system(seed, revision = 0) {
-  if (['SOL', 'TRAPPIST-1'].includes(seed)) return atlas(seed);
+  if (hosts.includes(seed)) return atlas(seed);
   const custom = design(seed);
   const home = generate(seed, revision),
     rand = random(seed + ':' + revision);
@@ -74,58 +76,147 @@ export function system(seed, revision = 0) {
   add('Lune', 'Moon', 0.38, 4.8, 201000, 7e22, 1700, 0, 'Vacuum', 244, 0, 3);
   add('Rhea', 'Moon', 0.55, 8.6, 650000, 1e23, 2010, 0, 'Vacuum', 106, 0, 5);
   for (const b of bodies) if (b.parent) b.day = b.period * 24;
+  if (custom) {
+    const [mass, scale, count] = seed.split('~').at(-1).split(':').slice(1).map(Number);
+    if ([0.6, 1, 1.5].includes(mass) && [0.75, 1, 1.35].includes(scale) && [0, 1, 2].includes(count)) {
+      bodies.length = 7 + count;
+      bodies[0].mass *= mass;
+      bodies[0].temperature = Math.round(5772 * Math.sqrt(mass));
+      bodies[0].size *= Math.sqrt(mass);
+      for (const b of bodies.slice(1))
+        if (!b.parent) {
+          b.distance *= scale;
+          b.period = period(b.distance, bodies[0].mass);
+        }
+    }
+  }
   return bodies;
 }
 export function position(b, t) {
   const a = b.phase + (2 * Math.PI * t) / b.period;
   return [Math.cos(a) * b.orbit, 0, Math.sin(a) * b.orbit];
 }
-// Educational subsets. All render scales, unmeasured surface fields and temperatures are illustrative.
+// Preserve the original body IDs, including TRAPPIST-1e at index 1.
+const solar = [
+  ['Sun', 0, 0, 0, 0, 1.989e30, 696340, 600, 5772, 'H · He', 0, 11.6, 0],
+  ['Mars', 2, 0, 42, 1.524, 6.42e23, 3390, 24.6, 210, 'CO₂ · N₂ · Ar', 0, 6.3, 0.73, 'mars'],
+  ['Jupiter', 5, 0, 54, 5.203, 1.898e27, 69911, 9.9, 165, 'H₂ · He', 0, 11.3, 3.12, 'jupiter'],
+  ['Saturn', 5, 0, 66, 9.54, 5.683e26, 58232, 10.7, 134, 'H₂ · He', 0, 10.8, -0.54, 'saturn'],
+  ['Titan', 9, 3, 28, 1221870, 1.345e23, 2575, 0, 94, 'N₂ · CH₄', 0, 2.65, 2.48],
+  ['Enceladus', 6, 3, 23, 238000, 1.08e20, 252, 0, 75, 'Trace vapor', 70, 1.15, -1.8],
+  ['Europa', 6, 2, 14, 671100, 4.8e22, 1561, 0, 102, 'Trace O₂', 80, 1.65, 2.38],
+  ['Ganymede', 7, 2, 18, 1070400, 1.482e23, 2634, 0, 110, 'Trace O₂', 50, 2, -0.54],
+  ['Mercury', 7, 0, 14, 0.3871, 3.301e23, 2439.4, 1407.6, 440, 'Exosphere', 0, 1.8, -2.77, 'mercury'],
+  ['Venus', 2, 0, 22, 0.7233, 4.867e24, 6052, 5832, 737, 'CO₂ · N₂', 0, 3, -0.99, 'venus_atmosphere'],
+  ['Earth', 3, 0, 34, 1, 5.9722e24, 6371, 23.934, 288, 'N₂ · O₂ · Ar', 71, 7.05, 2.26, 'earth_daymap'],
+  ['Uranus', 5, 0, 74, 19.19, 8.681e25, 25362, 17.24, 76, 'H₂ · He · CH₄', 0, 5, -2.05, 'uranus'],
+  ['Neptune', 5, 0, 78, 30.07, 1.024e26, 24622, 16.11, 72, 'H₂ · He · CH₄', 0, 5.3, -0.24, 'neptune'],
+  ['Moon', 7, 10, 10, 384400, 7.346e22, 1737, 0, 250, 'Exosphere', 0, 1.8, 0.12, 'moon'],
+];
+function saturnRows() {
+  return [
+    solar[0],
+    ['Saturn', 5, 0, 320, 9.54, 5.683e26, 58232, 10.7, 134, 'H₂ · He', 0, 13, Math.PI, 'saturn'],
+    ['Titan', 9, 1, 62, 1221870, 1.345e23, 2575, 0, 94, 'N₂ · CH₄', 0, 5.3, -0.3],
+    ['Enceladus', 6, 1, 36, 238000, 1.08e20, 252, 0, 75, 'Trace vapor', 70, 2.4, 2.3],
+    ['Mimas', 7, 1, 31, 185900, 3.75e19, 198, 0, 80, 'Trace', 0, 1.7, -1.2],
+    ['Tethys', 6, 1, 42, 295000, 6.17e20, 531, 0, 86, 'Trace', 65, 2, -2.6],
+    ['Dione', 6, 1, 48, 377700, 1.095e21, 561, 0, 87, 'Trace', 60, 2.3, 0.78],
+    ['Rhea', 7, 1, 55, 527200, 2.307e21, 764, 0, 76, 'Trace', 50, 3, 3.19],
+    ['Iapetus', 7, 1, 76, 3561700, 1.806e21, 735, 0, 110, 'Trace', 45, 3, -2.1],
+  ];
+}
 export function atlas(seed) {
+  const records = archive.filter((p) => p.hostname === seed).sort((a, b) => a.pl_orbper - b.pl_orbper);
+  const star = records[0];
   const rows =
-    seed === 'TRAPPIST-1'
-      ? [
-          ['TRAPPIST-1', 0, 0, 0, 0, 1.77e29, 83000, 79, 2550, 'H · He', 0, 3],
-          ['TRAPPIST-1e', 3, 0, 22, 0.02925, 4.133e24, 5861, 146.4, 251, 'Unknown', 45, 1.2],
-        ]
-      : [
-          ['Sun', 0, 0, 0, 0, 1.989e30, 696340, 600, 5772, 'H · He', 0, 4],
-          ['Mars', 2, 0, 19, 1.524, 6.42e23, 3390, 24.6, 210, 'CO₂ · N₂ · Ar', 0, 1.1],
-          ['Jupiter', 5, 0, 43, 5.203, 1.898e27, 69911, 9.9, 165, 'H₂ · He', 0, 3.8],
-          ['Saturn', 5, 0, 78, 9.54, 5.683e26, 58232, 10.7, 134, 'H₂ · He', 0, 3.2],
-          ['Titan', 9, 3, 12, 1221870, 1.345e23, 2575, 0, 94, 'N₂ · CH₄', 0, 1.1],
-          ['Enceladus', 6, 3, 8, 238000, 1.08e20, 252, 0, 75, 'Trace vapor', 70, 0.55],
-          ['Europa', 6, 2, 7, 671100, 4.8e22, 1561, 0, 102, 'Trace O₂', 80, 0.75],
-          ['Ganymede', 7, 2, 11, 1070400, 1.482e23, 2634, 0, 110, 'Trace O₂', 50, 1],
-        ];
+    seed === 'SOL'
+      ? solar
+      : seed === 'SATURN'
+        ? saturnRows()
+        : [
+            [
+              seed,
+              0,
+              0,
+              0,
+              0,
+              star.st_mass * 1.989e30,
+              Math.round(star.st_rad * 696340),
+              640,
+              Math.round(star.st_teff),
+              'H · He',
+              0,
+              10,
+              0,
+            ],
+            ...records.map((p, i) => {
+              const kind = p.pl_eqt > 360 ? 1 : p.pl_eqt < 230 ? 6 : p.pl_eqt < 270 ? 3 : 2;
+              return [
+                p.pl_name
+                  .replace('Proxima Cen', 'Proxima Centauri')
+                  .replace(/^(TRAPPIST-1|Kepler-186) /, '$1'),
+                kind,
+                0,
+                19 + (i * 59) / Math.max(1, records.length - 1),
+                p.pl_orbsmax,
+                p.pl_bmasse * 5.9722e24,
+                Math.round(p.pl_rade * 6371),
+                p.pl_orbper * 24,
+                Math.round(p.pl_eqt),
+                'Unknown',
+                kind === 3 ? 55 : 0,
+                3 + p.pl_rade * 1.65,
+                [0.25, 2.3, -0.4, -2.85, 0.9, -1.3, 3.12][i],
+                null,
+                p.pl_orbper,
+              ];
+            }),
+          ];
+  if (seed === 'TRAPPIST-1') rows.splice(1, 0, ...rows.splice(4, 1));
   const rand = random(seed);
-  return rows.map(([name, kind, parent, orbit, km, mass, radius, day, temperature, air, water, size], id) => {
-    const distance = parent ? km : km * 149597870.7;
-    const year = period(distance, rows[parent][5]);
-    return {
-      seed,
-      revision: 0,
+  return rows.map(
+    (
+      [name, kind, parent, orbit, km, mass, radius, day, temperature, air, water, size, phase, map, P],
       id,
-      name,
-      kind,
-      parent,
-      orbit,
-      distance,
-      mass,
-      radius,
-      day: day || year * 24,
-      period: year,
-      temperature,
-      air,
-      water,
-      size,
-      type: !id ? 'Star' : parent ? 'Moon' : kind === 5 ? 'Gas giant' : 'Terrestrial',
-      rings: name === 'Saturn',
-      atmosphere: kind === 9 ? 95 : kind === 3 ? 55 : 0,
-      gravity: (6.6743e-11 * mass) / (radius * 1000) ** 2 / 9.80665,
-      habitability: null,
-      phase: rand() * Math.PI * 2 + (parent ? 1.12 : 0),
-      offset: rand() * 150,
-    };
-  });
+    ) => {
+      const distance = parent ? km : km * 149597870.7;
+      const year = P ?? period(distance, rows[parent][5]);
+      return {
+        seed,
+        revision: 0,
+        id,
+        name,
+        kind,
+        parent,
+        orbit,
+        distance,
+        mass,
+        radius,
+        day: day || year * 24,
+        period: year,
+        temperature,
+        air,
+        water,
+        size,
+        map,
+        exo: !!star,
+        type: !id
+          ? 'Star'
+          : parent
+            ? 'Moon'
+            : star
+              ? 'Exoplanet'
+              : kind === 5
+                ? 'Giant planet'
+                : 'Terrestrial',
+        rings: name === 'Saturn',
+        atmosphere: kind === 9 ? 95 : kind === 3 ? 55 : kind === 5 ? 95 : 0,
+        gravity: (6.6743e-11 * mass) / (radius * 1000) ** 2 / 9.80665,
+        habitability: null,
+        phase,
+        offset: rand() * 150,
+      };
+    },
+  );
 }

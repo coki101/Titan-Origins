@@ -8,7 +8,16 @@ test('Kepler year and satellite periods use parent mass', () => {
   assert.ok(Math.abs(system('TRAPPIST-1')[1].period - 6.1) < 0.05);
 });
 test('Deterministic rotations and orbits close without radial drift', () => {
-  for (const seed of ['SOL', 'TRAPPIST-1', 'TO-1028', 'A123']) {
+  for (const seed of [
+    'SOL',
+    'SATURN',
+    'Kepler-186',
+    'Proxima Cen',
+    'LHS 1140',
+    'TRAPPIST-1',
+    'TO-1028',
+    'A123',
+  ]) {
     const bodies = system(seed);
     assert.deepEqual(bodies, system(seed));
     for (const b of bodies.slice(1)) {
@@ -33,4 +42,36 @@ test('Builder settings survive seed reload and remain within bounds', () => {
   assert.notEqual(a.temperature, system(seed, 1)[3].temperature);
   assert.equal(design(seed.replace('110', '-1')), null);
   assert.equal(system('TO-1028')[3].habitability, 81);
+});
+
+test('Catalog IDs, orbital parents and physical parameters', () => {
+  for (const [seed, count] of Object.entries({
+    SOL: 14,
+    SATURN: 9,
+    'TRAPPIST-1': 8,
+    'Kepler-186': 6,
+    'Proxima Cen': 3,
+    'LHS 1140': 3,
+  })) {
+    const bodies = system(seed);
+    assert.equal(bodies.length, count);
+    for (const [i, b] of bodies.entries()) {
+      assert.equal(b.id, i);
+      if (i) assert.ok(b.parent < i);
+      for (const k of ['temperature', 'radius', 'gravity', 'mass', 'day'])
+        assert.ok(b[k] > 0 && Number.isFinite(b[k]), b.name + ' ' + k);
+    }
+  }
+  assert.equal(system('TRAPPIST-1')[3].name, 'TRAPPIST-1c');
+});
+test('System seed reproduces stellar mass, orbital scale and selected moon count', () => {
+  for (const n of [0, 1, 2]) {
+    const key = 'BUILD~110~125~299~80~65~2~1~demo:0.6:1.35:' + n;
+    const a = system(key);
+    assert.deepEqual(a, system(key));
+    assert.equal(a.length, 7 + n);
+    assert.equal(a[0].mass, 0.6 * 1.989e30);
+    assert.ok(a[3].distance > 1.2 * 149597870);
+    assert.equal(a[3].period, period(a[3].distance, a[0].mass));
+  }
 });
