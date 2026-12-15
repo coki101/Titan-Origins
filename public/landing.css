@@ -698,205 +698,23 @@ dialog::backdrop {
 }
 
 
-/* Official contract strip: within the hero, above the metrics. */
-.hero #token.launch-strip {
-  position:absolute; z-index:4; left:50%; bottom:clamp(75px,6.25vw,120px);
-  transform:translateX(-50%); width:min(1500px,91%);
-  display:grid; grid-template-columns: minmax(160px,.72fr) minmax(0,2fr) max-content;
-  align-items:center; justify-content:stretch; gap:clamp(14px,1.5vw,25px);
-  padding:clamp(12px,1.05vw,19px) clamp(17px,1.45vw,26px);
-  background:linear-gradient(110deg,#050e19f5 0%,#071927ee 55%,#120c0af2 100%);
-  border:1px solid #76dcff78; border-bottom-color:#ffa64c9c; border-radius:14px;
-  box-shadow:inset 0 1px 0 #b5ebff22,0 12px 45px #000b,0 0 25px #0088ff22;
-  color:#e7f7ff; font-size:clamp(11px,.82vw,15px); overflow:visible;
-}
-#token .launch-identity, #token .launch-buttons {display:flex;align-items:center;gap:12px}
-#token .launch-identity {min-width:0}
-#token .launch-orbit {font-size:clamp(22px,2.4vw,36px);color:#ffc270;text-shadow:0 0 18px #ff8a30}
-#token small {display:block;margin:0 0 5px;color:#75d8ef;font:650 .75em Orbitron,system-ui;letter-spacing:.065em;white-space:nowrap}
-#token strong {font:700 1em Orbitron,system-ui;letter-spacing:.05em}
-#token #ticker {font-weight:500;color:#ffba72;margin-left:.45em}
-#token .launch-address {min-width:0;max-width:100%}
-#token #ca {display:block;font:600 clamp(11px,.86vw,17px)/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.018em;overflow-wrap:anywhere;user-select:all;color:#f5fbff;text-shadow:0 0 10px #63d4ff55}
-#token .launch-buttons {justify-content:flex-end;flex-wrap:wrap}
-#token #copy,#token #buy,#token #social {white-space:nowrap;border-radius:8px;min-height:40px;padding:.65em 1em;font-size:.88em}
-#token #copy:disabled {opacity:.5;cursor:not-allowed}
-#token #buy[aria-disabled='true'] {opacity:.5;cursor:not-allowed;pointer-events:none;filter:grayscale(.45)}
-#token #ticker[hidden] {display:none!important}
-#token #social[aria-disabled='true'],.footer-links [aria-disabled='true'] {opacity:.55;cursor:not-allowed;pointer-events:none;filter:grayscale(.4)}
-.footer-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
-#roadmapPreview {background:linear-gradient(180deg,#010910f0,#061322f5 57%,#030710f7);padding:clamp(40px,4vw,78px) 5.3%;border-block:1px solid #60b8ff44}
-#roadmapPreview .roadmap-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:clamp(23px,2.4vw,43px)}
-#roadmapPreview .roadmap-heading p {max-width:680px;color:#b8d2e5;font-size:.92em;line-height:1.55}
-#roadmapPreview .roadmap-track {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1.1vw,22px);position:relative}
-#roadmapPreview .roadmap-track:before {content:'';position:absolute;top:17px;left:4%;right:4%;height:2px;background:linear-gradient(90deg,#49eeb4 0 38%,#ffab40 40% 56%,#2d7a9c 59%);box-shadow:0 0 16px #2ce3ff55}
-#roadmapPreview .roadmap-step {min-width:0;position:relative;padding:50px 17px 18px;background:linear-gradient(153deg,#0d2536e9,#04111ce9);border:1px solid #3b7285;border-radius:12px;display:grid;align-content:start;gap:6px;min-height:174px;transition:transform .25s,border-color .25s}
-#roadmapPreview .roadmap-step:hover {transform:translateY(-5px);border-color:#b4edff}
-#roadmapPreview .roadmap-num {position:absolute;top:3px;left:15px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#063040;border:2px solid #79cbdc;box-shadow:0 0 14px #08baff55;font:700 11px Orbitron,system-ui}
-#roadmapPreview .roadmap-step b {font:700 clamp(12px,.95vw,18px) Orbitron,system-ui;color:white}
-#roadmapPreview .roadmap-step em {font:700 .72em Orbitron,system-ui;letter-spacing:.08em;font-style:normal;color:#72c6e5}
-#roadmapPreview .roadmap-step>span:last-child {color:#b2c8d6;font-size:.81em;line-height:1.5}
-#roadmapPreview .is-done .roadmap-num {background:#0b5639;border-color:#76ffaf;color:#c9ffe3}
-#roadmapPreview .is-done em {color:#8df9b9}
-#roadmapPreview .is-current {border-color:#ffab46;box-shadow:0 0 23px #ff77002b,inset 0 0 13px #ff850010;background:linear-gradient(150deg,#2c1a0e,#0b1420)}
-#roadmapPreview .is-current .roadmap-num {border-color:#ffc47a;background:#723a08;color:#fff4d8;box-shadow:0 0 16px #ff950099}
-#roadmapPreview .is-current em {color:#ffb05b}
-@media (max-width:1180px) {
-  .hero #token.launch-strip {width:92%;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:10px 20px;bottom:clamp(52px,6vw,70px)}
-  #token .launch-buttons {grid-column:2;justify-content:flex-start}
-  #roadmapPreview .roadmap-track {grid-template-columns:repeat(3,minmax(0,1fr))}
-  #roadmapPreview .roadmap-track:before {display:none}
-}
-@media(max-width:740px) {
-  .hero {min-height:680px}
-  .hero .intro {top:31%}
-  .hero #token.launch-strip {left:4%;width:92%;transform:none;bottom:34px;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
-  #token .launch-identity {gap:8px}
-  #token .launch-buttons {grid-column:1;justify-content:flex-start}
-  #token #copy,#token #buy,#token #social {min-height:38px}
-  #roadmapPreview .roadmap-heading {display:grid;gap:18px}
-  #roadmapPreview .roadmap-track {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #roadmapPreview .roadmap-step {min-height:155px}
-}
-@media(max-width:450px) {
-  #roadmapPreview .roadmap-track {grid-template-columns:1fr}
-  #roadmapPreview .roadmap-step {min-height:105px;padding-top:48px}
-}
 
-
-/* Official token: a compact, independent section between hero and stats.
-   All values and actions remain present; mint is never truncated. */
+/* Official token dock: immediately before footer, outside all existing sections. */
 main > #token.launch-strip {
-  position: relative;
-  z-index: 3;
-  left: auto;
-  bottom: auto;
-  transform: none;
-  width: min(1540px, calc(100% - 9%));
-  max-width: 1540px;
-  margin: 20px auto 28px;
-  padding: clamp(13px, 1vw, 19px);
-  display: grid;
-  grid-template-columns: minmax(150px, .7fr) minmax(0, 1.8fr) max-content;
-  align-items: center;
-  justify-content: stretch;
-  gap: clamp(11px, 1.3vw, 25px);
-  border: 1px solid #65cbe2b8;
-  border-bottom: 2px solid #ffab4a;
-  border-radius: 12px;
-  background: linear-gradient(110deg, #01070eea, #092132f2 54%, #180c07f0);
-  box-shadow: 0 0 32px #03b9ff24, 0 0 20px #ff8b1f1f, 0 20px 34px #000b, inset 0 1px #e1fbff33;
-  backdrop-filter: blur(15px);
+  display:grid; grid-template-columns:minmax(0,.65fr) minmax(0,1.8fr) max-content;
+  align-items:center; gap:16px; width:min(1500px,92%); margin:18px auto;
+  padding:16px 20px; border:1px solid #65cbe2b8; border-bottom:2px solid #ffab4a;
+  border-radius:12px; background:linear-gradient(110deg,#01070e,#092132 54%,#180c07);
+  box-shadow:0 0 24px #03b9ff24; font-size:14px;
 }
-main > #token.launch-strip:after { display: none; }
-#token .launch-identity,
-#token .launch-address,
-#token .launch-buttons { min-width: 0; }
-#token .launch-identity small,
-#token .launch-address small { white-space: normal; }
-#token .launch-address { width: 100%; }
-#token .launch-address small { color: #b4eaf5; }
-#token #ca {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-all;
-  text-overflow: clip;
-  user-select: all;
-  font: 600 clamp(12px, .86vw, 16px)/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
-  letter-spacing: 0;
-}
-#token .launch-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, max-content);
-  gap: 8px;
-  align-items: stretch;
-  justify-content: end;
-}
-#token #copy,
-#token #buy,
-#token #social {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  max-width: 100%;
-  padding: 9px 13px;
-  border-radius: 8px;
-  font-size: clamp(11px, .8vw, 14px);
-  line-height: 1.25;
-  text-align: center;
-  white-space: normal;
-}
-#token #buy {
-  color: #fff3da;
-  border-color: #ffba67;
-  background: linear-gradient(140deg, #331600ed, #160b0ef0);
-}
-#token #buy:not([aria-disabled='true']):hover {
-  box-shadow: 0 0 20px #ff8b3570;
-}
-/* Without the old floating panel, restore the standard hero height. */
-@media (min-width: 901px) {
-  .hero { min-height: 0; }
-  .hero .intro { top: 41%; }
-}
-@media (max-width: 1450px) and (min-width: 901px) {
-  main > #token.launch-strip {
-    width: 94%;
-    grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr);
-    gap: 10px 18px;
-  }
-  #token .launch-buttons {
-    grid-column: 2;
-    grid-template-columns: repeat(3, max-content);
-    justify-content: start;
-  }
-}
-@media (max-width: 900px) {
-  main > #token.launch-strip {
-    width: min(680px, calc(100% - 28px));
-    max-width: calc(100% - 28px);
-    margin: 14px auto 22px;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding: 15px;
-  }
-  #token .launch-identity { gap: 10px; }
-  #token .launch-identity small,
-  #token .launch-address small { font-size: 10px; }
-  #token #ca { font-size: 12px; line-height: 1.55; }
-  #token .launch-buttons {
-    grid-column: 1;
-    width: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    justify-content: stretch;
-  }
-  #token #copy,
-  #token #buy,
-  #token #social { min-width: 0; min-height: 44px; padding: 9px 7px; font-size: 12px; }
-}
-@media (max-width: 740px) {
-  .hero { min-height: 575px; }
-  .hero .intro { top: 8%; }
-  main > #token.launch-strip { margin-top: 16px; }
-}
-@media (max-width: 480px) {
-  .hero { min-height: 575px; }
-  main > #token.launch-strip { padding: 12px; gap: 9px; }
-  #token .launch-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #token #social { grid-column: 1 / -1; }
-  #token #ca { font-size: 12px; }
-}
-@media (max-width: 360px) {
-  #token .launch-identity strong { font-size: 11px; }
-  #token #copy,
-  #token #buy,
-  #token #social { font-size: 11px; }
-}
-/* Stats are no longer floated over the hero; avoid overlap with token panel. */
-.metrics {
-  margin: 0 auto clamp(16px, 1.7vw, 32px);
-}
+#token .launch-identity {display:flex;align-items:center;gap:10px;min-width:0}
+#token .launch-orbit {font-size:26px;color:#ffc270}
+#token small {font-size:10px;white-space:normal;margin-bottom:5px;color:#75d8ef}
+#token .launch-address {min-width:0}
+#token #ca {display:block;max-width:100%;font:600 13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;word-break:break-all;white-space:normal;user-select:all}
+#token .launch-buttons {display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+#token #copy,#token #buy,#token #social {min-height:44px;padding:9px 12px;border-radius:8px;font-size:12px;text-align:center}
+#token #copy:disabled,#token [aria-disabled=true],.footer-links [aria-disabled=true] {opacity:.5;pointer-events:none;cursor:not-allowed}
+.footer-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+@media(max-width:1250px){main > #token.launch-strip{grid-template-columns:minmax(0,.65fr) minmax(0,1.8fr)} #token .launch-buttons{grid-column:2;justify-content:flex-start}}
+@media(max-width:740px){main > #token.launch-strip{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px} #token .launch-buttons{grid-column:1;justify-content:flex-start} #token #ca{font-size:12px}}
