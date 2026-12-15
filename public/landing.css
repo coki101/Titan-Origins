@@ -764,13 +764,21 @@ dialog::backdrop {
 }
 
 
-/* Phase 3 launch bar — centered in the highlighted hero horizon zone.
-   Full mint always wraps rather than being clipped or ellipsized. */
+/* Responsive token launch bar. Never shorten or clip a configured Solana mint. */
 .hero #token.launch-strip {
-  bottom: clamp(94px, 6.4vw, 122px);
-  width: min(1190px, 79%);
-  grid-template-columns: minmax(155px, .75fr) minmax(350px, 1.8fr) auto;
-  padding: clamp(11px, .85vw, 17px) clamp(16px, 1.3vw, 25px);
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: clamp(86px, 6.4vw, 122px);
+  transform: translateX(-50%);
+  width: min(1580px, 92%);
+  max-width: calc(100% - 24px);
+  padding: clamp(13px, 1vw, 20px);
+  display: grid;
+  grid-template-columns: minmax(145px, .65fr) minmax(0, 1.8fr) max-content;
+  align-items: center;
+  justify-content: stretch;
+  gap: clamp(12px, 1.3vw, 24px);
   border: 1px solid #65cbe2b8;
   border-bottom: 2px solid #ffab4a;
   border-radius: 12px;
@@ -778,45 +786,115 @@ dialog::backdrop {
   box-shadow: 0 0 32px #03b9ff24, 0 0 20px #ff8b1f1f, 0 20px 34px #000b, inset 0 1px #e1fbff33;
   backdrop-filter: blur(15px);
 }
-#token .launch-address { min-width: 0; width: 100%; }
-#token .launch-address small { color: #b4eaf5; white-space: normal; }
+#token .launch-identity,
+#token .launch-address,
+#token .launch-buttons { min-width: 0; }
+#token .launch-identity small,
+#token .launch-address small { white-space: normal; }
+#token .launch-address { width: 100%; }
+#token .launch-address small { color: #b4eaf5; }
 #token #ca {
-  font: 600 clamp(12px, .79vw, 16px)/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
-  letter-spacing: 0;
+  display: block;
+  width: 100%;
+  max-width: 100%;
   white-space: normal;
-  word-break: break-all;
   overflow-wrap: anywhere;
+  word-break: break-all;
   text-overflow: clip;
+  user-select: all;
+  font: 600 clamp(12px, .86vw, 16px)/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0;
 }
-#token .launch-buttons { flex-wrap: nowrap; gap: 9px; }
-#token #buy { color: #fff3da; border-color: #ffba67; background: linear-gradient(140deg, #331600ed, #160b0ef0); }
-#token #buy[aria-disabled='true'] { pointer-events: none; opacity: .46; }
-#token #buy:not([aria-disabled='true']):hover { box-shadow: 0 0 20px #ff8b3570; }
-#roadmapPreview .roadmap-heading small { color: #ffb26a; letter-spacing: .12em; }
-#roadmapPreview .roadmap-step.is-current {
-  background: linear-gradient(155deg,#39200c,#0d1725 82%);
-  border-color: #ffb753;
-  box-shadow: 0 0 26px #ff830030, inset 0 1px 0 #ffc77d52;
+#token .launch-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 8px;
+  align-items: stretch;
+  justify-content: end;
 }
-@media (max-width: 1280px) {
-  .hero #token.launch-strip { width: 92%; grid-template-columns: minmax(0, .8fr) minmax(0, 1.55fr) auto; }
+#token #copy,
+#token #buy,
+#token #social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: clamp(11px, .8vw, 14px);
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
 }
-@media (max-width: 950px) {
-  .hero #token.launch-strip { width: 94%; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); bottom: 76px; }
-  #token .launch-buttons { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
+#token #buy {
+  color: #fff3da;
+  border-color: #ffba67;
+  background: linear-gradient(140deg, #331600ed, #160b0ef0);
+}
+#token #buy:not([aria-disabled='true']):hover {
+  box-shadow: 0 0 20px #ff8b3570;
+}
+/* Tablet: keep the CA wide enough for a full mint, actions move underneath. */
+@media (max-width: 1450px) and (min-width: 901px) {
+  .hero { min-height: 590px; }
+  .hero .intro { top: 34%; }
+  .hero #token.launch-strip {
+    width: min(1100px, 94%);
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr);
+    gap: 10px 18px;
+    bottom: 72px;
+  }
+  #token .launch-buttons {
+    grid-column: 2;
+    grid-template-columns: repeat(3, max-content);
+    justify-content: start;
+  }
+}
+/* Small tablets and mobile: a full-width stacked contract panel. */
+@media (max-width: 900px) {
+  .hero { min-height: 735px; }
+  .hero .intro { top: 29%; }
+  .hero #token.launch-strip {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(680px, calc(100% - 28px));
+    max-width: calc(100% - 28px);
+    bottom: 55px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 15px;
+  }
+  #token .launch-identity { gap: 10px; }
+  #token .launch-identity small { font-size: 10px; }
+  #token .launch-address small { font-size: 10px; }
+  #token #ca { font-size: 12px; line-height: 1.55; }
+  #token .launch-buttons {
+    grid-column: 1;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+  #token #copy,
+  #token #buy,
+  #token #social { min-width: 0; min-height: 44px; padding: 9px 7px; font-size: 12px; }
 }
 @media (max-width: 740px) {
-  .hero { min-height: 710px; }
-  .hero #token.launch-strip {
-    left: 4%; width: 92%; transform: none; bottom: 54px;
-    grid-template-columns: minmax(0,1fr); gap: 9px; padding: 14px;
-  }
-  #token .launch-address small { font-size: 10px; }
-  #token #ca { font-size: 12px; }
-  #token .launch-buttons { grid-column: 1; justify-content: flex-start; gap: 8px; }
-  #token #copy, #token #buy { padding: .65em .8em; }
+  .hero { min-height: 795px; }
+  .hero .intro { top: 11%; }
+  .hero #token.launch-strip { bottom: 47px; }
 }
-@media (max-width: 400px) {
-  .hero { min-height: 755px; }
-  #token .launch-buttons { flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .hero { min-height: 830px; }
+  .hero #token.launch-strip { bottom: 43px; padding: 12px; gap: 9px; }
+  #token .launch-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #token #social { grid-column: 1 / -1; }
+  #token #ca { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .hero { min-height: 860px; }
+  #token .launch-identity strong { font-size: 11px; }
+  #token #copy,
+  #token #buy,
+  #token #social { font-size: 11px; }
 }
