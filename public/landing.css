@@ -697,41 +697,48 @@ dialog::backdrop {
 
 
 
-/* Contract and external links are independent controls in the lake area. */
-.hero > #token.launch-strip {
- position:absolute; inset:auto 24% 8px auto; transform:none; z-index:4;
- display:flex; align-items:center; justify-content:space-between;
- width:46%; min-width:0; margin:0; padding:9px 12px; gap:8px;
- border:1px solid #65cbe280; border-radius:8px;
- background:#04101de8; box-shadow:0 0 12px #00aaff20;
- font-size:12px; overflow:visible; flex-wrap:nowrap;
+
+/* One anchored layout, three independent controls; no fixed offsets between controls. */
+.hero > .token-dock {
+ position:absolute; z-index:4; bottom:14px; left:31%; right:7%;
+ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px;
+ box-sizing:border-box;
 }
-#token .launch-address {display:flex;align-items:center;gap:7px;flex:1;min-width:0}
-#token .ca-label {color:#81dfff;font-weight:700;flex:none}
-#token #ca {display:block;min-width:0;font:600 clamp(11px,.8vw,14px)/1.4 monospace;overflow-wrap:anywhere;word-break:break-all;white-space:normal;user-select:all}
-#token .launch-buttons {display:flex;flex:none;align-items:center}
-#token #copy,.token-external a {min-height:36px;padding:6px 10px;border-radius:6px;font:600 12px/1.2 'Segoe UI',sans-serif;white-space:nowrap}
-.token-external {position:absolute;right:24%;bottom:76px;z-index:4;display:flex;gap:8px;align-items:center}
+.token-dock > #token.launch-strip {
+ position:relative; display:flex; align-items:center; justify-content:space-between;
+ min-width:0; margin:0; padding:8px 12px; gap:10px; box-sizing:border-box;
+ border:1px solid #86d5f3; border-radius:8px;
+ background:linear-gradient(110deg,#08111aee,#020911ef);
+ box-shadow:0 2px 0 #ff9a4266,0 0 12px #58cfff26; flex-wrap:nowrap;
+}
+#token .launch-address {display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+#token .ca-label {color:#ffb15c;font-weight:700;font-size:13px;border-right:1px solid #ffb15c77;padding-right:10px;flex:none}
+#token #ca {display:block;min-width:0;font:600 clamp(11px,.8vw,15px)/1.4 monospace;overflow-wrap:anywhere;word-break:break-all;white-space:normal;user-select:all}
+#token .launch-buttons {display:flex;flex:none}
+#token #copy,.token-external a {box-sizing:border-box;min-height:44px;padding:8px 12px;border-radius:8px;font:650 13px/1.2 'Segoe UI',sans-serif;white-space:nowrap}
+#token #copy {width:44px;padding:8px;color:#bcecff}
+.token-external {display:flex;gap:10px;align-items:center}
+.token-external #buy {background:linear-gradient(#103b2b,#061a15);border:1px solid #69e8ad;box-shadow:0 0 10px #39eaa52e;text-shadow:none}
+.token-external #social {min-width:64px}
 #token #copy:disabled,.token-external [aria-disabled=true],.footer-links [aria-disabled=true] {opacity:.5;pointer-events:none;cursor:not-allowed}
 .footer-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
 .metrics {margin:8px auto -1.65vw}
-@media (max-width:1120px) {
+@media(max-width:1120px) {
  .hero .orbit {top:25%;left:81%;width:57%;mask-image:linear-gradient(black 58%,transparent 84%)}
- .hero > #token.launch-strip {right:4%;width:65%;bottom:6px}
- .token-external {right:4%;bottom:82px}
+ .hero > .token-dock {left:27%;right:4%;gap:8px}
 }
-@media (max-width:740px) {
+@media(max-width:740px) {
  .hero .orbit {top:24%;left:83%;width:64%;mask-image:linear-gradient(black 58%,transparent 84%)}
  .hero .intro {z-index:2}
- .hero > #token.launch-strip {right:3%;width:57%;bottom:5px;padding:6px 8px;gap:5px}
- #token #ca {font-size:11px}
- #token #copy {font-size:11px;padding:5px 7px;min-height:44px}
- .token-external {right:3%;bottom:90px;gap:7px}
- .token-external a {min-height:44px;font-size:11px}
+ .hero > .token-dock {left:4%;right:4%;bottom:10px;grid-template-columns:minmax(0,1fr);gap:8px}
+ .token-dock > #token.launch-strip {padding:6px 9px}
+ #token #ca {font-size:12px}
+ .token-external {justify-content:flex-end}
+ .token-external a {font-size:12px;min-height:44px}
  .metrics {margin:6px auto 0}
 }
-@media (max-width:480px) {
- .hero > #token.launch-strip {right:3%;width:calc(100% - 6%);max-width:360px}
+@media(max-width:480px) {
  .hero .orbit {top:23%;left:84%;width:72%}
- .token-external {bottom:82px}
+ .hero > .token-dock {left:3%;right:3%}
+ #token #ca {font-size:11px}
 }
