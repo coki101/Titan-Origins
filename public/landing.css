@@ -698,47 +698,182 @@ dialog::backdrop {
 
 
 
-/* One anchored layout, three independent controls; no fixed offsets between controls. */
+
+/* Titan Origins | contract controls. Match the reference without changing the hero. */
 .hero > .token-dock {
- position:absolute; z-index:4; bottom:14px; left:31%; right:7%;
- display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px;
- box-sizing:border-box;
+  position: absolute;
+  left: 50%;
+  right: auto;
+  bottom: clamp(24px, 2.4vw, 45px);
+  transform: translateX(-50%);
+  z-index: 4;
+  width: min(1120px, 78%);
+  max-width: calc(100% - 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 680px) max-content;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 1.15vw, 20px);
 }
 .token-dock > #token.launch-strip {
- position:relative; display:flex; align-items:center; justify-content:space-between;
- min-width:0; margin:0; padding:8px 12px; gap:10px; box-sizing:border-box;
- border:1px solid #86d5f3; border-radius:8px;
- background:linear-gradient(110deg,#08111aee,#020911ef);
- box-shadow:0 2px 0 #ff9a4266,0 0 12px #58cfff26; flex-wrap:nowrap;
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: clamp(10px, .75vw, 14px) clamp(12px, 1.15vw, 20px);
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 12px;
+  color: #f0f8ff;
+  background: linear-gradient(110deg, #030c15f5, #061422f0 60%, #030b15f5);
+  border: 1px solid #6dccf9;
+  border-bottom-color: #ff9a42;
+  border-radius: 9px;
+  box-shadow: 0 0 14px #2cc4ff40, 0 2px 0 #f58b425e, inset 0 1px #e3faff22;
+  backdrop-filter: blur(12px);
+  isolation: isolate;
 }
-#token .launch-address {display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-#token .ca-label {color:#ffb15c;font-weight:700;font-size:13px;border-right:1px solid #ffb15c77;padding-right:10px;flex:none}
-#token #ca {display:block;min-width:0;font:600 clamp(11px,.8vw,15px)/1.4 monospace;overflow-wrap:anywhere;word-break:break-all;white-space:normal;user-select:all}
-#token .launch-buttons {display:flex;flex:none}
-#token #copy,.token-external a {box-sizing:border-box;min-height:44px;padding:8px 12px;border-radius:8px;font:650 13px/1.2 'Segoe UI',sans-serif;white-space:nowrap}
-#token #copy {width:44px;padding:8px;color:#bcecff}
-.token-external {display:flex;gap:10px;align-items:center}
-.token-external #buy {background:linear-gradient(#103b2b,#061a15);border:1px solid #69e8ad;box-shadow:0 0 10px #39eaa52e;text-shadow:none}
-.token-external #social {min-width:64px}
-#token #copy:disabled,.token-external [aria-disabled=true],.footer-links [aria-disabled=true] {opacity:.5;pointer-events:none;cursor:not-allowed}
-.footer-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
-.metrics {margin:8px auto -1.65vw}
-@media(max-width:1120px) {
- .hero .orbit {top:25%;left:81%;width:57%;mask-image:linear-gradient(black 58%,transparent 84%)}
- .hero > .token-dock {left:27%;right:4%;gap:8px}
+#token .launch-address {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 15px;
 }
-@media(max-width:740px) {
- .hero .orbit {top:24%;left:83%;width:64%;mask-image:linear-gradient(black 58%,transparent 84%)}
- .hero .intro {z-index:2}
- .hero > .token-dock {left:4%;right:4%;bottom:10px;grid-template-columns:minmax(0,1fr);gap:8px}
- .token-dock > #token.launch-strip {padding:6px 9px}
- #token #ca {font-size:12px}
- .token-external {justify-content:flex-end}
- .token-external a {font-size:12px;min-height:44px}
- .metrics {margin:6px auto 0}
+#token .ca-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding-right: 14px;
+  border-right: 1px solid #ff9a4280;
+  color: #ffaf54;
+  font: 800 17px/1 Orbitron, system-ui;
+  letter-spacing: .035em;
 }
-@media(max-width:480px) {
- .hero .orbit {top:23%;left:84%;width:72%}
- .hero > .token-dock {left:3%;right:3%}
- #token #ca {font-size:11px}
+#token .ca-label span { font-size: 24px; line-height: .65; }
+#token #ca {
+  min-width: 0;
+  display: block;
+  flex: 1 1 auto;
+  font: 600 clamp(11px, .81vw, 15px)/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #e7f6ff;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: normal;
+  user-select: all;
+}
+#token #copy {
+  flex: none;
+  width: 48px;
+  min-height: 42px;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  color: #b7ebff;
+  background: #041726b0;
+  border: 1px solid #59caff85;
+  box-shadow: inset 0 0 8px #139edb38;
+}
+#token #copy svg { display: block; width: 22px; height: 22px; }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.token-external {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.token-external a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 51px;
+  padding: 10px 19px;
+  border-radius: 9px;
+  font: 750 15px/1.2 'Segoe UI', sans-serif;
+  white-space: nowrap;
+  text-shadow: none;
+}
+.token-external #buy {
+  min-width: 155px;
+  background: linear-gradient(160deg, #0b3427, #061b16);
+  color: #d7ffe9;
+  border: 1px solid #58e99e;
+  box-shadow: inset 0 0 10px #18d99032, 0 0 13px #18d99042;
+}
+.token-external #social {
+  min-width: 76px;
+  color: #e6f5ff;
+  border-color: #75d7ff;
+  background: linear-gradient(145deg, #0b1a2a, #020b14);
+  box-shadow: inset 0 0 10px #2bafff24, 0 0 12px #218bd634;
+}
+#token #copy:disabled,
+.token-external [aria-disabled='true'],
+.footer-links [aria-disabled='true'] {
+  opacity: .7;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+.footer-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+/* Keep the original metric cards directly beneath the hero. */
+.metrics { margin: 7px auto -1.65vw; }
+@media (min-width: 741px) and (max-width: 1220px) {
+  .hero > .token-dock { width: 88%; bottom: 14px; grid-template-columns: minmax(0, 1fr) max-content; }
+  .token-external a { min-height: 44px; padding: 8px 12px; font-size: 13px; }
+  .token-external #buy { min-width: 120px; }
+  .token-external #social { min-width: 55px; }
+  #token .ca-label { font-size: 13px; padding-right: 9px; }
+  #token #ca { font-size: 11px; }
+  .hero .orbit { top: 26%; left: 81%; width: 57%; }
+}
+@media (max-width: 740px) {
+  .hero .orbit {
+    top: 24%;
+    left: 83%;
+    width: 64%;
+    mask-image: linear-gradient(black 58%, transparent 84%);
+  }
+  .hero .intro { z-index: 2; }
+  .hero > .token-dock {
+    left: 50%;
+    right: auto;
+    bottom: 9px;
+    transform: translateX(-50%);
+    width: min(470px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .token-dock > #token.launch-strip { min-height: 55px; padding: 7px 10px; }
+  #token .ca-label { font-size: 12px; gap: 2px; padding-right: 8px; }
+  #token .ca-label span { font-size: 17px; }
+  #token #ca { font-size: clamp(10px, 2.2vw, 12px); line-height: 1.25; }
+  #token #copy { width: 44px; min-height: 44px; padding: 6px; }
+  .token-external { justify-content: space-between; gap: 8px; }
+  .token-external a { min-height: 44px; font-size: 12px; padding: 7px 13px; }
+  .token-external #buy { min-width: 140px; }
+  .token-external #social { min-width: 74px; }
+  .metrics { margin: 6px auto 0; }
+}
+@media (max-width: 480px) {
+  .hero .orbit { top: 23%; left: 84%; width: 72%; }
+  .hero > .token-dock { width: calc(100% - 20px); max-width: calc(100% - 20px); }
+  #token #ca { font-size: 10px; }
 }
