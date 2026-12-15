@@ -701,8 +701,11 @@ dialog::backdrop {
 
 /* Official token dock: immediately before footer, outside all existing sections. */
 main > #token.launch-strip {
+  /* Flow layout: never overlap the hero or the floating statistics row. */
+  position:relative; left:auto; right:auto; bottom:auto; top:auto;
+  transform:none; clear:both; isolation:isolate; z-index:1;
   display:grid; grid-template-columns:minmax(0,.65fr) minmax(0,1.8fr) max-content;
-  align-items:center; gap:16px; width:min(1500px,92%); margin:18px auto;
+  align-items:center; gap:16px; width:min(1500px,92%); margin:clamp(28px,3vw,52px) auto 22px;
   padding:16px 20px; border:1px solid #65cbe2b8; border-bottom:2px solid #ffab4a;
   border-radius:12px; background:linear-gradient(110deg,#01070e,#092132 54%,#180c07);
   box-shadow:0 0 24px #03b9ff24; font-size:14px;
