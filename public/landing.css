@@ -764,21 +764,23 @@ dialog::backdrop {
 }
 
 
-/* Responsive token launch bar. Never shorten or clip a configured Solana mint. */
-.hero #token.launch-strip {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  bottom: clamp(86px, 6.4vw, 122px);
-  transform: translateX(-50%);
-  width: min(1580px, 92%);
-  max-width: calc(100% - 24px);
-  padding: clamp(13px, 1vw, 20px);
+/* Official token: a compact, independent section between hero and stats.
+   All values and actions remain present; mint is never truncated. */
+main > #token.launch-strip {
+  position: relative;
+  z-index: 3;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  width: min(1540px, calc(100% - 9%));
+  max-width: 1540px;
+  margin: 20px auto 28px;
+  padding: clamp(13px, 1vw, 19px);
   display: grid;
-  grid-template-columns: minmax(145px, .65fr) minmax(0, 1.8fr) max-content;
+  grid-template-columns: minmax(150px, .7fr) minmax(0, 1.8fr) max-content;
   align-items: center;
   justify-content: stretch;
-  gap: clamp(12px, 1.3vw, 24px);
+  gap: clamp(11px, 1.3vw, 25px);
   border: 1px solid #65cbe2b8;
   border-bottom: 2px solid #ffab4a;
   border-radius: 12px;
@@ -786,6 +788,7 @@ dialog::backdrop {
   box-shadow: 0 0 32px #03b9ff24, 0 0 20px #ff8b1f1f, 0 20px 34px #000b, inset 0 1px #e1fbff33;
   backdrop-filter: blur(15px);
 }
+main > #token.launch-strip:after { display: none; }
 #token .launch-identity,
 #token .launch-address,
 #token .launch-buttons { min-width: 0; }
@@ -835,15 +838,16 @@ dialog::backdrop {
 #token #buy:not([aria-disabled='true']):hover {
   box-shadow: 0 0 20px #ff8b3570;
 }
-/* Tablet: keep the CA wide enough for a full mint, actions move underneath. */
+/* Without the old floating panel, restore the standard hero height. */
+@media (min-width: 901px) {
+  .hero { min-height: 0; }
+  .hero .intro { top: 41%; }
+}
 @media (max-width: 1450px) and (min-width: 901px) {
-  .hero { min-height: 590px; }
-  .hero .intro { top: 34%; }
-  .hero #token.launch-strip {
-    width: min(1100px, 94%);
+  main > #token.launch-strip {
+    width: 94%;
     grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr);
     gap: 10px 18px;
-    bottom: 72px;
   }
   #token .launch-buttons {
     grid-column: 2;
@@ -851,22 +855,17 @@ dialog::backdrop {
     justify-content: start;
   }
 }
-/* Small tablets and mobile: a full-width stacked contract panel. */
 @media (max-width: 900px) {
-  .hero { min-height: 735px; }
-  .hero .intro { top: 29%; }
-  .hero #token.launch-strip {
-    left: 50%;
-    transform: translateX(-50%);
+  main > #token.launch-strip {
     width: min(680px, calc(100% - 28px));
     max-width: calc(100% - 28px);
-    bottom: 55px;
+    margin: 14px auto 22px;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 15px;
   }
   #token .launch-identity { gap: 10px; }
-  #token .launch-identity small { font-size: 10px; }
+  #token .launch-identity small,
   #token .launch-address small { font-size: 10px; }
   #token #ca { font-size: 12px; line-height: 1.55; }
   #token .launch-buttons {
@@ -880,21 +879,24 @@ dialog::backdrop {
   #token #social { min-width: 0; min-height: 44px; padding: 9px 7px; font-size: 12px; }
 }
 @media (max-width: 740px) {
-  .hero { min-height: 795px; }
-  .hero .intro { top: 11%; }
-  .hero #token.launch-strip { bottom: 47px; }
+  .hero { min-height: 575px; }
+  .hero .intro { top: 8%; }
+  main > #token.launch-strip { margin-top: 16px; }
 }
 @media (max-width: 480px) {
-  .hero { min-height: 830px; }
-  .hero #token.launch-strip { bottom: 43px; padding: 12px; gap: 9px; }
+  .hero { min-height: 575px; }
+  main > #token.launch-strip { padding: 12px; gap: 9px; }
   #token .launch-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #token #social { grid-column: 1 / -1; }
   #token #ca { font-size: 12px; }
 }
 @media (max-width: 360px) {
-  .hero { min-height: 860px; }
   #token .launch-identity strong { font-size: 11px; }
   #token #copy,
   #token #buy,
   #token #social { font-size: 11px; }
+}
+/* Stats are no longer floated over the hero; avoid overlap with token panel. */
+.metrics {
+  margin: 0 auto clamp(16px, 1.7vw, 32px);
 }
