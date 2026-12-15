@@ -877,3 +877,13 @@ dialog::backdrop {
   .hero > .token-dock { width: calc(100% - 20px); max-width: calc(100% - 20px); }
   #token #ca { font-size: 10px; }
 }
+
+/* Match the external controls to the contract height on the shared desktop row. */
+@media (min-width: 741px) {
+  .hero > .token-dock { align-items: stretch; }
+  .token-dock > .token-external { align-items: stretch; }
+  .token-dock > .token-external > a { box-sizing: border-box; height: auto; align-self: stretch; }
+}
+@media (max-width: 740px) {
+  .token-dock > .token-external > a { min-height: 55px; box-sizing: border-box; }
+}
