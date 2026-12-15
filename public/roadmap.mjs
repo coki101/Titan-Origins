@@ -57,6 +57,7 @@ const phases = [
       'NASA catalog data',
       'Titan chemistry',
       'Energy balance',
+      'Pump.fun token launch (pending verified CA)',
       'Compare scenarios',
       'Export data as CSV',
       'Compare two climates',
@@ -67,6 +68,7 @@ const phases = [
       'Catálogo de la NASA',
       'Química de Titán',
       'Balance energético',
+      'Lanzamiento en Pump.fun (CA pendiente de verificar)',
       'Comparar escenarios',
       'Exportar datos a CSV',
       'Comparar dos climas',
@@ -75,7 +77,7 @@ const phases = [
   ],
   [
     'box',
-    3,
+    0,
     [
       'World Builder',
       'Custom planets',
@@ -99,7 +101,7 @@ const phases = [
   ],
   [
     'galactic',
-    1,
+    0,
     [
       'Expansion',
       'Exploration missions',
@@ -126,14 +128,14 @@ let es = new URLSearchParams(location.search).get('lang') === 'es';
 const t = (a, b) => (es ? b : a);
 const phase = (i) => t('Phase ', 'Fase ') + (i + 1);
 const label = (i, n) =>
-  n === 5
+  i < 2 && n === 5
     ? t('Complete', 'Completada')
     : i === 2
-      ? t('Proposed focus', 'Prioridad propuesta')
-      : t('Partial', 'Parcial');
+      ? t('In progress', 'En curso')
+      : t('Planned', 'Prevista');
 const items = (a, n) =>
   a
-    .slice(1, 6)
+    .slice(1, -2)
     .map(
       (text, j) =>
         '<li class="' +
@@ -160,7 +162,7 @@ function details(i) {
     '</h2><ul>' +
     items(a, n) +
     '</ul><small>' +
-    (n === 5
+    (i < 2 && n === 5
       ? t('Try it', 'Cómo comprobarlo')
       : t('Proposed acceptance test', 'Criterio de aceptación propuesto')) +
     '</small><h3>' +
@@ -169,8 +171,8 @@ function details(i) {
     a[7] +
     '</p><p class="note">' +
     t(
-      'Checked items are available. Open circles are proposals without a release date.',
-      'Las marcas indican funciones disponibles. Los círculos vacíos son propuestas sin fecha comprometida.',
+      'Checked milestones indicate existing features. Open circles are planned work without a committed date. Pump.fun is not announced until a verified CA and official link are configured.',
+      'Las marcas indican funciones existentes. Los círculos vacíos son mejoras previstas sin fecha. Pump.fun no está anunciado hasta configurar un CA y enlace oficial verificados.',
     ) +
     '</p>';
   $('dialog').setAttribute('aria-labelledby', 'title');
@@ -189,7 +191,7 @@ function render() {
   phases.forEach(([icon, n, en, sp], i) => {
     const a = es ? sp : en;
     const card = document.createElement('article');
-    card.className = 'card ' + (i === 2 ? 'focus' : n === 5 ? 'complete' : '');
+    card.className = 'card ' + (i === 2 ? 'focus' : i < 2 && n === 5 ? 'complete' : '');
     card.innerHTML =
       '<div class="frame"><div class="heading"><span data-glyph="' +
       icon +
@@ -201,13 +203,13 @@ function render() {
       label(i, n) +
       '</b></div><ul>' +
       items(a, n) +
-      '</ul><div class="count"><progress max="5" value="' +
+      '</ul><div class="count"><progress max="' + (a.length - 3) + '" value="' +
       n +
       '" aria-label="' +
       t('Available milestones', 'Hitos disponibles') +
       '"></progress>' +
       n +
-      '/5</div></div><button aria-label="' +
+      '/' + (a.length - 3) + '</div></div><button aria-label="' +
       t('View details', 'Ver detalles') +
       ' · ' +
       a[0] +
@@ -215,16 +217,16 @@ function render() {
     card.querySelector('button').onclick = () => details(i);
     $('#cards').append(card);
     const node = document.createElement('span');
-    node.textContent = n === 5 ? '✓' : i === 2 ? '●' : '';
+    node.textContent = i < 2 && n === 5 ? '✓' : i === 2 ? '●' : '';
     $('#nodes').append(node);
   });
   decorate();
   $('.objective small').textContent =
-    t('Proposed next step', 'Próximo objetivo propuesto') + '  ·  ' + phase(2);
+    t('Current phase', 'Fase actual') + '  ·  ' + phase(2);
   $('.objective h2').textContent = phases[2][es ? 3 : 2][6];
   $('.objective p').textContent = t(
-    'Change the albedo of one world and compare the resulting temperatures.',
-    'Cambia el albedo de un mundo y compara las temperaturas resultantes.',
+    'Building out planetary science tools and preparing the Pump.fun launch. Official contract and link will appear when verified.',
+    'Desarrollamos herramientas científicas y preparamos el lanzamiento en Pump.fun. El contrato y el enlace aparecerán tras su verificación.',
   );
   $('#app').textContent = t('Open simulator', 'Abrir simulador') + '  ↗';
 }
