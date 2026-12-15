@@ -757,9 +757,11 @@ dialog::backdrop {
   opacity:.5;pointer-events:none;cursor:not-allowed
 }
 .footer-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
-/* The original cards keep their cinematic image overlap on desktop. */
+/* Desktop: the pink lake zone is reserved for the slim CA bar.
+   Statistics begin immediately below the image instead of covering that bar. */
 @media(min-width:741px) {
-  .hero > #token.launch-strip {bottom:clamp(60px,5vw,95px)}
+  .hero > #token.launch-strip {bottom:clamp(6px,.65vw,12px)}
+  .metrics {margin:clamp(14px,1.65vw,30px) auto -1.65vw}
 }
 /* Landscape tablets: give full CA its own row before the action row. */
 @media(min-width:741px) and (max-width:1120px) {
