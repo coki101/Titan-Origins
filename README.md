@@ -2,6 +2,37 @@
 
 The public site at / introduces Titan science and the procedural engine. Open /app for the mission console or /app?view=engine to fly directly to Aurelia.
 
+
+## Token launch configuration (GitHub-managed)
+
+The official Solana contract address, token ticker, Pump.fun URL and X profile are public
+values stored in [public/token.mjs](public/token.mjs). No admin form or public write API exists.
+
+Before announcing the launch, confirm the official token mint and its exact Pump.fun page.
+Then, from a local checkout, run:
+
+```bash
+node scripts/configure-token.mjs --ca "YOUR_REAL_MAINNET_MINT" --pumpfun "https://pump.fun/coin/YOUR_REAL_MAINNET_MINT" --ticker "TITAN" --x "https://x.com/YOUR_OFFICIAL_PROFILE"
+npm test
+git add public/token.mjs
+git commit -m "Configure official token launch"
+git push origin main
+```
+
+Alternatively, edit those values directly in `public/token.mjs` on GitHub. Do not
+leave example addresses or unverified links in the public configuration.
+
+The CA is shown **in full** in the hero bar and its Copy CA button is enabled when
+a syntactically valid public address is configured. The **GO TO PUMP.FUN** button
+activates only if the Pump.fun URL refers to the same CA and the backend confirms
+that the address is an initialized SPL token mint on Solana Mainnet using `/api/mint`.
+Until then the buy link remains disabled rather than sending users to another token.
+
+The Roadmap is accessible from the navigation and from the preview on the landing page.
+Phase 3 (Science Lab) is the current stage; the Pump.fun release is an outstanding
+milestone until the official contract and page are available. Roadmap milestones are
+not financial promises or committed release dates.
+
 ## Running and testing
 
 Use Node 22.13 or newer. Run npm ci, npm run build, npm test and npm start. Local development uses SQLite at http://localhost:3000. Use APP_ORIGIN for another origin. Render uses the existing DATABASE_URL and RENDER_EXTERNAL_URL. The deployment uses main and runs the build and unit tests before starting.
