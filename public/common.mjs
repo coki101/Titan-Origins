@@ -52,16 +52,23 @@ if ($('ca') && caValid) {
   if ($('copy')) {
     $('copy').disabled = false;
     $('copy').onclick = async () => {
+      const button = $('copy');
+      const label = button.querySelector('.copy-label');
+      const feedback = (message) => {
+        button.setAttribute('aria-label', message);
+        button.title = message;
+        if (label) label.textContent = message;
+      };
       try {
         await navigator.clipboard.writeText(token.ca);
-        $('copy').textContent = 'Copied ✓';
-        setTimeout(() => { $('copy').textContent = 'Copy CA'; }, 1800);
+        feedback('Copied ✓');
+        setTimeout(() => feedback('Copy CA'), 1800);
       } catch {
         const range = document.createRange();
         range.selectNodeContents($('ca'));
         getSelection()?.removeAllRanges();
         getSelection()?.addRange(range);
-        $('copy').textContent = 'Selected — copy manually';
+        feedback('Selected — copy manually');
       }
     };
   }
