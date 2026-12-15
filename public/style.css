@@ -720,3 +720,22 @@ meter::-webkit-meter-optimum-value {
     margin-top: 7px;
   }
 }
+
+#list button {
+  text-shadow: 0 1px 5px #000;
+  background-color: #02091370;
+}
+#target {
+  padding: 6px 12px;
+  background: radial-gradient(ellipse, #0208128c, transparent 70%);
+}
+#target h1 {
+  max-width: 46vw;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  #target h1 {
+    max-width: 90vw;
+    font-size: clamp(20px, 7vw, 32px);
+  }
+}

@@ -419,7 +419,7 @@ body:not(.bridge) #deck {
     url(/station.webp) 84% center/cover;
 }
 .mission p {
-  width: 66%;
+  width: 63%;
 }
 progress {
   width: 48%;
@@ -641,9 +641,8 @@ progress {
 #deck .mission:before {
   content: '';
   position: absolute;
-  right: 6%;
-  top: 28%;
-  height: 59%;
+  inset: 30% 5% auto auto;
+  height: 56%;
   aspect-ratio: 1;
   background:
     linear-gradient(30deg, transparent 47%, #76dfff 49%, transparent 50%) 0 0/19% 23%,
@@ -666,6 +665,7 @@ progress {
   content: 'T';
   background: none;
   inset: 50% 10% auto auto;
+  height: auto;
   color: #ffb745;
   font: 700 1.7em Orbitron;
   text-shadow: 0 0 9px #ff5f00;

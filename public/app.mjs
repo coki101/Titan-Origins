@@ -89,7 +89,7 @@ function display(b, bodies) {
         : (b.distance / 149597870.7).toFixed(3) + ' AU',
       Period: b.period.toFixed(2) + ' d',
       Speed: ((2 * Math.PI * b.distance) / (b.period * 86400)).toFixed(2) + ' km/s',
-      Water: b.water + '%',
+      ...(b.kind === 9 ? { Lakes: 'CH₄ · C₂H₆' } : (b.kind ?? b.id) !== 5 ? { Water: b.water + '%' } : {}),
     });
   $('stats').replaceChildren();
   for (const [key, value] of Object.entries(stats)) {
@@ -122,12 +122,13 @@ let sim;
 try {
   sim = engine($('planet'), $('chart'), $('map'), display);
 } catch (e) {
+  document.querySelector('.boot')?.remove();
   $('status').textContent = 'WebGL 2 unavailable. Enable graphics acceleration and reload.';
   throw e;
 }
 function select(seed, rev = 0, id = 3) {
   $('status').textContent = '';
-  sim.load(seed, rev, id);
+  sim.load(seed, rev, seed === 'TRAPPIST-1' && id === 3 ? 1 : id);
   $('evolve').hidden = ['SOL', 'TRAPPIST-1'].includes(seed);
   document.body.classList.remove('bridge', 'nav', 'info');
   window.scrollTo(0, 0);
@@ -166,11 +167,13 @@ action('terrain', () => {
         ? 'Cloud band intensity'
         : 'Relative elevation') +
     ' from low (blue) to high (gold). Equirectangular projection. ' +
-    (current.id === 6
-      ? 'Water includes ice.'
-      : current.id && (current.kind ?? current.id) !== 5
-        ? 'Estimated water content ' + current.water + '%.'
-        : '');
+    (current.kind === 9
+      ? 'The modeled lakes represent liquid hydrocarbons. Water ice forms the bedrock.'
+      : (current.kind ?? current.id) === 6
+        ? 'Water includes ice.'
+        : current.id && (current.kind ?? current.id) !== 5
+          ? 'Estimated water content ' + current.water + '%.'
+          : '');
   d.showModal();
 });
 action('full', async () =>

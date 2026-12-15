@@ -94,7 +94,7 @@ for (const canvas of document.querySelectorAll('.molecule')) {
       [-130, 96, 25, '#b3deff'],
       [130, -96, 25, '#b3deff'],
     ].map(([x, y, r, c]) => {
-      const k = 600 / (600 + x * Math.sin(angle));
+      const k = 545 / (600 + x * Math.sin(angle));
       return [220 + k * (x * Math.cos(angle) * 0.95 - y * 0.3), 150 + k * (y * 0.95 + x * 0.3), k * r, c];
     });
     for (const [a, b, d] of [
