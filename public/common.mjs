@@ -88,7 +88,9 @@ if ($('ca') && caValid) {
           buy.removeAttribute('aria-disabled');
           buy.removeAttribute('tabindex');
           buy.removeAttribute('title');
-          buy.textContent = 'GO TO PUMP.FUN ↗';
+          const pumpLabel = buy.querySelector('.pump-label');
+          if (pumpLabel) pumpLabel.textContent = 'Pump.fun ↗';
+          else buy.textContent = 'GO TO PUMP.FUN ↗';
         } else {
           buy.title = 'Mint not verified on Solana Mainnet';
         }
