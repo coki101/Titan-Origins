@@ -47,6 +47,18 @@
             ><button class="blue" data-glyph="play" id="watch">Watch trailer</button>
           </div>
         </div>
+        <section id="token" aria-label="Official token contract" class="launch-strip">
+          <div class="launch-identity">
+            <span class="launch-orbit" aria-hidden="true">◉</span>
+            <div><small>SOLANA MAINNET / OFFICIAL TOKEN</small><strong>TITAN ORIGINS <span id="ticker" hidden></span></strong></div>
+          </div>
+          <div class="launch-address"><small>CONTRACT ADDRESS</small><code id="ca" aria-live="polite">Contract not announced</code></div>
+          <div class="launch-buttons">
+            <button type="button" class="blue" id="copy" disabled>Copy CA</button>
+            <a id="buy" class="cta" aria-disabled="true" title="Pump.fun link not configured">PUMP.FUN ↗</a>
+            <a id="social" class="blue" hidden rel="noopener noreferrer" target="_blank">X ↗</a>
+          </div>
+        </section>
       </section>
       <div class="metrics">
         <div class="panel" data-glyph="ship"><b>6</b>Planets per system</div>
@@ -134,10 +146,15 @@
           <a class="cta" data-glyph="group" href="/app?view=community">Join the explorers</a>
         </div>
       </section>
-      <section id="token">
-        <small>Solana Mainnet</small><span id="ca">Contract not announced</span
-        ><button id="copy" hidden>Copy CA</button><a id="buy" class="cta" hidden>Buy in</a
-        ><a id="social" hidden>Follow on X ↗</a>
+      <section id="roadmapPreview" aria-labelledby="roadmapTitle">
+        <div class="roadmap-heading"><div><small>DEVELOPMENT ROADMAP</small><h2 id="roadmapTitle">The next frontier is taking shape.</h2><p>Our journey continues in Phase 3 — Science Lab. Explore what is available and what comes next.</p></div><a class="cta" href="/roadmap">EXPLORE ROADMAP ↗</a></div>
+        <div class="roadmap-track" aria-label="Five development phases">
+          <a class="roadmap-step is-done" href="/roadmap"><span class="roadmap-num">01</span><b>GENESIS</b><em>COMPLETE</em><span>Project foundations</span></a>
+          <a class="roadmap-step is-done" href="/roadmap"><span class="roadmap-num">02</span><b>EXPLORER</b><em>COMPLETE</em><span>Planetary exploration</span></a>
+          <a class="roadmap-step is-current" href="/roadmap" aria-current="step"><span class="roadmap-num">03</span><b>SCIENCE LAB</b><em>IN PROGRESS</em><span>Science &amp; Pump.fun launch preparation</span></a>
+          <a class="roadmap-step" href="/roadmap"><span class="roadmap-num">04</span><b>WORLD BUILDER</b><em>PLANNED</em><span>Advanced world creation</span></a>
+          <a class="roadmap-step" href="/roadmap"><span class="roadmap-num">05</span><b>EXPANSION</b><em>PLANNED</em><span>New systems &amp; missions</span></a>
+        </div>
       </section>
     </main>
     <footer>
