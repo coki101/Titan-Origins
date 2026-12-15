@@ -38,30 +38,56 @@ export function decorate() {
   });
 }
 decorate();
-if ($('ca') && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(token.ca)) {
+// Contract and launch links are public, read-only values managed in GitHub token.mjs.
+// A real Solana mint and a matching Pump.fun URL are required before enabling BUY IN.
+const base58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const caValid = typeof token.ca === 'string' && base58.test(token.ca);
+const buy = $('buy');
+if ($('ticker') && /^[A-Za-z0-9]{1,15}$/.test(token.ticker)) {
+  $('ticker').textContent = '$' + token.ticker.replace(/^\\$/, '');
+  $('ticker').hidden = false;
+}
+if ($('ca') && caValid) {
   $('ca').textContent = token.ca;
-  $('copy').hidden = false;
-  $('copy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(token.ca);
-      $('copy').textContent = 'Copied';
-    } catch {
-      $('copy').textContent = 'Copy manually';
-    }
-  };
-  if (/^https:\/\//.test(token.buyUrl))
-    fetch('/api/mint')
-      .then((r) => r.json())
+  if ($('copy')) {
+    $('copy').disabled = false;
+    $('copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(token.ca);
+        $('copy').textContent = 'Copied ✓';
+        setTimeout(() => { $('copy').textContent = 'Copy CA'; }, 1800);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents($('ca'));
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+        $('copy').textContent = 'Selected — copy manually';
+      }
+    };
+  }
+  let pump = null;
+  try {
+    const u = new URL(token.buyUrl);
+    if (u.protocol === 'https:' && u.hostname === 'pump.fun' && u.pathname === '/coin/' + token.ca) pump = u.href;
+  } catch { /* No public launch URL yet */ }
+  if (pump && buy) {
+    fetch('/api/mint', { cache: 'no-store' })
+      .then(r => r.json())
       .then(({ verified }) => {
         if (verified) {
-          $('buy').hidden = false;
-          $('buy').href = token.buyUrl;
-          $('buy').textContent = 'BUY IN ' + token.ticker;
+          buy.href = pump;
+          buy.target = '_blank';
+          buy.rel = 'noopener noreferrer';
+          buy.removeAttribute('aria-disabled');
+          buy.removeAttribute('title');
+          buy.textContent = 'GO TO PUMP.FUN ↗';
+        } else {
+          buy.title = 'Mint not verified on Solana Mainnet';
         }
-      })
-      .catch(() => {});
+      }).catch(() => { buy.title = 'Mint verification unavailable'; });
+  }
 }
-if ($('social') && /^https:\/\/x\.com\/[\w]+\/?$/.test(token.xUrl)) {
+if ($('social') && /^https:\\/\\/x\\.com\\/[A-Za-z0-9_]{1,15}\\/?$/.test(token.xUrl)) {
   $('social').href = token.xUrl;
   $('social').hidden = false;
 }
