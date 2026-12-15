@@ -79,6 +79,7 @@ if ($('ca') && caValid) {
           buy.target = '_blank';
           buy.rel = 'noopener noreferrer';
           buy.removeAttribute('aria-disabled');
+          buy.removeAttribute('tabindex');
           buy.removeAttribute('title');
           buy.textContent = 'GO TO PUMP.FUN ↗';
         } else {
