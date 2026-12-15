@@ -22,6 +22,8 @@ test('responsive CA remains complete and does not displace main sections', () =>
   assert.match(css, /overflow-wrap:\s*anywhere/);
   assert.match(css, /word-break:\s*break-all/);
   assert.match(css, /@media\s*\(max-width:\s*740px\)/);
-  assert.match(css, /\.hero\s+\.orbit\s*\{top:39%;left:86%;width:79%;/);
+  assert.match(css, /top:16%;left:83%;width:64%/);
+  assert.doesNotMatch(html, /OFFICIAL CONTRACT · FULL SOLANA ADDRESS/);
+  assert.match(css, /right:3%;width:57%;bottom:5px/);
   assert.doesNotMatch(css, /main\s*>\s*#token\.launch-strip\s*\{/);
 });
