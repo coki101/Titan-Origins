@@ -84,6 +84,11 @@ export function surfaces(renderer, dirty) {
         assignSurface(b, level);
       }
     },
+    reset() {
+      active = null;
+      for (const task of cache.values()) task.then((texture) => texture.dispose()).catch(() => {});
+      cache.clear();
+    },
     release,
   };
 }

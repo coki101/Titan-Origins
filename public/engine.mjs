@@ -1,3 +1,4 @@
+import { applyOrbit } from './science.mjs';
 import { cosmos } from './cosmos.mjs';
 import { surfaces } from './materials.mjs';
 import * as T from '/three.module.js';
@@ -381,7 +382,7 @@ export function engine(canvas, chart, map, notify) {
     previousSeed = seed;
     browsing = overview;
     anchor = null;
-    textures.release();
+    textures.reset();
 
     for (const b of bodies) {
       b.retired = true;
@@ -572,13 +573,15 @@ export function engine(canvas, chart, map, notify) {
     ray = new T.Raycaster();
   function radar() {
     g.clearRect(0, 0, 320, 220);
+    const scale =
+      previousSeed === 'SATURN' ? 1.19 : Math.min(1.19, 100 / Math.max(...bodies.map((b) => b.orbit)));
     for (const b of bodies) {
       const p = b.mesh.position;
       const base = previousSeed === 'SATURN' ? bodies[1].mesh.position : new V();
       if (previousSeed === 'SATURN' && !b.id) continue;
-      const r = (b.name === 'Saturn' && previousSeed === 'SATURN' ? 0 : b.orbit) * 1.19;
-      b.x = 160 + (p.x - base.x) * 1.19;
-      b.y = 110 + (p.z - base.z) * 1.19;
+      const r = (b.name === 'Saturn' && previousSeed === 'SATURN' ? 0 : b.orbit) * scale;
+      b.x = 160 + (p.x - base.x) * scale;
+      b.y = 110 + (p.z - base.z) * scale;
       if (previousSeed === 'SATURN' || !b.parent) {
         g.strokeStyle = '#89bedd4a';
         g.beginPath();
@@ -799,6 +802,13 @@ export function engine(canvas, chart, map, notify) {
       highlight = bodies[id];
       card(highlight);
       dirty = true;
+    },
+    preview(rows) {
+      for (const b of bodies) if (b.id && !b.parent) applyOrbit(b, rows[b.id], days);
+      dirty = true;
+      update();
+      if (browsing) card(highlight);
+      else notify(selected, bodies);
     },
     active() {
       return bodies;

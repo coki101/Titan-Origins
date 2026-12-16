@@ -985,3 +985,156 @@ body.clean #showPanels:hover {
     margin: 2.1vh 0 5vh;
   }
 }
+
+#rows [hidden] {
+  display: none;
+}
+#detail {
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#detail:has(.studio),
+#detail:has(#experiment) {
+  width: min(94vw, 480px);
+}
+#detail.orbitEditor {
+  margin: auto 2vw auto auto;
+  width: min(94vw, 380px);
+  background: #071526ed;
+}
+#detail.orbitEditor::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.studio button,
+#detail #run,
+#detail .row button {
+  min-height: 44px;
+  margin: 4px 5px 4px 0;
+  padding: 8px 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.studio label,
+#experiment label {
+  color: #c3dfec;
+  margin: 12px 0;
+  font: 14px/1.45 system-ui;
+}
+.studio textarea,
+.studio select,
+.studio input:not([type='checkbox']) {
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  font: 16px system-ui;
+  background: #0b2132;
+  color: #fff;
+  border: 1px solid #335368;
+  border-radius: 8px;
+  padding: 8px;
+}
+.studio input[type='range'],
+#experiment input {
+  accent-color: #5ce9ef;
+  min-height: 28px;
+  cursor: pointer;
+}
+.studio output,
+#result {
+  display: block;
+  color: #78eaf4;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+#feedback {
+  color: #ffc270;
+}
+#result meter {
+  display: block;
+  width: 100%;
+  height: 16px;
+  margin: 3px 0 8px;
+}
+#result meter::-webkit-meter-optimum-value {
+  background: #ffb354;
+}
+#result meter:last-of-type::-webkit-meter-optimum-value {
+  background: #4bdfec;
+}
+.studio summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: #ffb354;
+}
+#versions p,
+#stops p {
+  border-top: 1px solid #305063;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+#detail h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  #detail.orbitEditor {
+    margin: auto auto 0;
+    max-height: 58dvh;
+  }
+  #detail {
+    padding: 18px;
+  }
+}
+
+#result strong {
+  float: none;
+  display: block;
+  font: 600 14px/1.6 monospace;
+}
+#result meter {
+  margin: 4px 0 12px;
+}
+
+#tools,
+#group,
+#journalActions,
+#commit,
+#routeSteps,
+#personalActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+#tools button,
+#group button,
+#journalActions button,
+#commit button,
+#routeSteps button,
+#personalActions button {
+  margin: 0;
+  flex: 1 1 135px;
+  justify-content: center;
+}
+#tools #feedback {
+  width: 100%;
+}
+.studio button:focus-visible {
+  outline: 2px solid #6be4ed;
+  outline-offset: 2px;
+}
+.studio textarea {
+  resize: vertical;
+}
+.studio p {
+  line-height: 1.55;
+}
+#tools button:first-of-type,
+#group button:first-child {
+  color: #74e9ee;
+}
+#deck #linkWallet {
+  white-space: nowrap;
+}

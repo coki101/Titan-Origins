@@ -2,6 +2,9 @@ import { readdirSync, accessSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const sources = [
   'server.mjs',
+  'research.mjs',
+  'beta.mjs',
+  'scripts/beta.mjs',
   ...readdirSync('public')
     .filter((n) => n.endsWith('.mjs'))
     .map((n) => 'public/' + n),

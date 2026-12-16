@@ -1,5 +1,14 @@
 import { archive } from './archive.mjs';
-export const hosts = ['SOL', 'SATURN', 'TRAPPIST-1', 'Kepler-186', 'Proxima Cen', 'LHS 1140'];
+export const hosts = [
+  'SOL',
+  'SATURN',
+  'TRAPPIST-1',
+  'Kepler-186',
+  'Proxima Cen',
+  'LHS 1140',
+  'GJ 1214',
+  'K2-18',
+];
 import { generate, design } from './model.mjs';
 export function random(key) {
   let n = 1779033703;
@@ -166,7 +175,7 @@ export function atlas(seed) {
                 Math.round(p.pl_eqt),
                 'Unknown',
                 kind === 3 ? 55 : 0,
-                3 + p.pl_rade * 1.65,
+                Math.min(7, 3 + p.pl_rade * 1.65),
                 [0.25, 2.3, -0.4, -2.85, 0.9, -1.3, 3.12][i],
                 null,
                 p.pl_orbper,
