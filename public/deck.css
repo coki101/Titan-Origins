@@ -985,3 +985,120 @@ body.clean #showPanels:hover {
     margin: 2.1vh 0 5vh;
   }
 }
+
+#deck .tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+#deck .tools button {
+  background: #092235;
+  border: 1px solid #34718c;
+  color: #bdefff;
+  border-radius: 6px;
+  padding: 7px 14px;
+  min-height: 34px;
+}
+#deck .tools button:hover,
+.field button:hover {
+  border-color: #ffbf65;
+  color: #ffbf65;
+}
+#deck .tools [hidden],
+.clean #deck .tools,
+#detail [hidden] {
+  display: none;
+}
+#systems {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#deck #systems button {
+  min-width: 6.4em;
+}
+#detail {
+  border: 1px solid #39718b;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #102b40, #060e1a 72%);
+  max-height: 92dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  width: min(94vw, 480px);
+}
+#detail h2,
+.field h3 {
+  color: #ffbf65;
+}
+#detail p,
+.field {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#detail button,
+.field select {
+  min-height: 40px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  margin: 3px;
+}
+#detail input[type='range'] {
+  cursor: pointer;
+  min-height: 24px;
+  accent-color: #70dffb;
+}
+.field textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 66px;
+  background: #04101c;
+  border: 1px solid #448499;
+  color: white;
+  padding: 8px;
+}
+.field output,
+#presence {
+  color: #86eaff;
+}
+.field hr {
+  border: 0;
+  border-top: 1px solid #326078;
+  margin: 20px auto;
+}
+#bars div {
+  height: 9px;
+  background: #ffc26e;
+  border-radius: 4px;
+}
+#bars div:last-of-type {
+  background: #63e6ff;
+}
+#detail.orbitEditor {
+  margin: auto 2vw auto auto;
+  width: min(96vw, 396px);
+}
+#detail.orbitEditor::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+@media (min-width: 901px) and (min-aspect-ratio: 6/5) and (min-height: 581px) {
+  #deck {
+    grid-template-rows: 8% minmax(0, 1fr) 36px 16% 6%;
+    gap: 1vh;
+  }
+}
+@media (max-width: 900px), (max-aspect-ratio: 6/5), (max-height: 580px) {
+  #detail.orbitEditor {
+    margin: auto auto 1vh;
+    max-height: 59dvh;
+  }
+  #deck .tools {
+    gap: 5px;
+  }
+  #deck .tools button {
+    padding: 7px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+}
