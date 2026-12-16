@@ -21,12 +21,14 @@ test('premium token dock retains copy button and distinct Pump.fun and X links',
   for (const id of ['ca', 'copy', 'buy', 'social']) assert.match(html, new RegExp('id="' + id + '"'));
   assert.match(html, /class="token-dock"[\s\S]*class="launch-strip"[\s\S]*class="token-external"/);
   assert.match(css, /\.hero\s*>\s*\.token-dock\s*\{/);
-  assert.match(css, /grid-template-columns:\s*minmax\(0,\s*680px\)\s+max-content/);
+  assert.match(html, /class="ca-label" role="status">CONTRACT ADDRESS/);
+  assert.match(html, /id="copy" disabled/);
+  assert.match(common, /feedback\('COPIED'\)/);
+  assert.match(html, /class="pump-label">BUY \$TITAN/);
   assert.match(css, /overflow-wrap:\s*anywhere/);
   assert.match(css, /word-break:\s*break-all/);
   assert.match(css, /@media\s*\(max-width:\s*740px\)/);
   assert.match(css, /\.hero\s*\.orbit\s*\{\s*top:\s*24%/);
-  assert.match(css, /\.token-external\s*\{\s*justify-content:\s*space-between/);
+  assert.match(css, /\.token-external\s*\{[^}]*justify-content:\s*space-between/);
   assert.doesNotMatch(html, /OFFICIAL CONTRACT · FULL SOLANA ADDRESS/);
-  assert.match(common, /button\.querySelector\('\.copy-label'\)/);
 });

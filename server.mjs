@@ -261,6 +261,7 @@ const server = http.createServer(async (req, res) => {
         '/icon.svg': ['icon.svg', 'image/svg+xml'],
         '/common.mjs': ['common.mjs', 'text/javascript'],
         '/common.css': ['common.css', 'text/css'],
+        '/pump.svg': ['pump.svg', 'image/svg+xml'],
         '/token.mjs': ['token.mjs', 'text/javascript'],
         '/showcase.mjs': ['showcase.mjs', 'text/javascript'],
         '/deck.mjs': ['deck.mjs', 'text/javascript'],
