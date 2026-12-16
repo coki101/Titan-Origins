@@ -39,58 +39,57 @@ export function decorate() {
 }
 decorate();
 // Contract and launch links are public, read-only values managed in GitHub token.mjs.
-// A real Solana mint and a matching Pump.fun URL are required before enabling BUY IN.
+// A real Solana mint and a matching Pump.fun URL are required before enabling purchase.
 const base58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const caValid = typeof token.ca === 'string' && base58.test(token.ca);
 const buy = $('buy');
 if ($('ticker') && /^[A-Za-z0-9]{1,15}$/.test(token.ticker)) {
   $('ticker').textContent = '$' + token.ticker;
-  $('ticker').hidden = false;
+  const label = buy?.querySelector('.pump-label');
+  if (label) label.textContent = 'BUY $' + token.ticker;
 }
 if ($('ca') && caValid) {
   $('ca').textContent = token.ca;
+  $('ca').classList.add('configured');
   if ($('copy')) {
     $('copy').disabled = false;
+    $('copy').title = 'Copy contract address';
+    let resetCopy;
     $('copy').onclick = async () => {
-      const button = $('copy');
-      const label = button.querySelector('.copy-label');
+      const label = document.querySelector('#token .ca-label');
       const feedback = (message) => {
-        button.setAttribute('aria-label', message);
-        button.title = message;
-        if (label) label.textContent = message;
+        clearTimeout(resetCopy);
+        label.textContent = message;
+        resetCopy = setTimeout(() => { label.textContent = 'CONTRACT ADDRESS'; }, 2200);
       };
       try {
         await navigator.clipboard.writeText(token.ca);
-        feedback('Copied ✓');
-        setTimeout(() => feedback('Copy CA'), 1800);
+        feedback('COPIED');
       } catch {
         const range = document.createRange();
         range.selectNodeContents($('ca'));
         getSelection()?.removeAllRanges();
         getSelection()?.addRange(range);
-        feedback('Selected — copy manually');
+        feedback('COPY MANUALLY');
       }
     };
   }
   let pump = null;
   try {
     const u = new URL(token.buyUrl);
-    if (u.protocol === 'https:' && u.hostname === 'pump.fun' && u.pathname === '/coin/' + token.ca) pump = u.href;
+    if (u.protocol === 'https:' && !u.username && !u.password && !u.port && u.hostname === 'pump.fun' && u.pathname === '/coin/' + token.ca) pump = u.href;
   } catch { /* No public launch URL yet */ }
   if (pump && buy) {
     fetch('/api/mint', { cache: 'no-store' })
       .then(r => r.json())
       .then(({ verified }) => {
-        if (verified) {
+        if (verified === true) {
           buy.href = pump;
           buy.target = '_blank';
           buy.rel = 'noopener noreferrer';
           buy.removeAttribute('aria-disabled');
           buy.removeAttribute('tabindex');
           buy.removeAttribute('title');
-          const pumpLabel = buy.querySelector('.pump-label');
-          if (pumpLabel) pumpLabel.textContent = 'Pump.fun ↗';
-          else buy.textContent = 'GO TO PUMP.FUN ↗';
         } else {
           buy.title = 'Mint not verified on Solana Mainnet';
         }
@@ -101,7 +100,7 @@ if ($('social')) {
   try {
     const x = new URL(token.xUrl);
     const segments = x.pathname.split('/').filter(Boolean);
-    if (x.protocol === 'https:' && x.hostname === 'x.com' && segments.length === 1 &&
+    if (x.protocol === 'https:' && !x.username && !x.password && !x.port && x.hostname === 'x.com' && segments.length === 1 &&
         /^[A-Za-z0-9_]{1,15}$/.test(segments[0]) && !x.search && !x.hash) {
       for (const id of ['social', 'footerSocial']) {
         const link = $(id);
