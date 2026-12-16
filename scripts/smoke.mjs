@@ -45,14 +45,14 @@ try {
   await p.waitForSelector('.boot', { state: 'detached' });
   await click('nav a[href="/roadmap"]');
   await p.waitForSelector('.card');
-  assert.equal(await p.locator('.card li.done').count(), 17);
+  assert.equal(await p.locator('.card li.done').count(), 13);
   for (const language of ['en', 'es']) {
     if (language === 'es') await click('#lang');
     assert.equal(await p.locator('html').getAttribute('lang'), language);
-    for (const button of await p.locator('.card button').all()) {
+    for (const [phase, button] of (await p.locator('.card button').all()).entries()) {
       await button.press('Enter');
       await p.waitForSelector('dialog[open]');
-      assert.equal(await p.locator('dialog li').count(), 5);
+      assert.equal(await p.locator('dialog li').count(), phase === 2 ? 6 : 5);
       await p.keyboard.press('Escape');
     }
   }
@@ -103,6 +103,8 @@ try {
     'Kepler-186b',
     'Proxima Centauri d',
     'LHS 1140 c',
+    'TOI-700 b',
+    'GJ 1214 b',
   ].entries()) {
     await p.locator('#systems button').nth(i).click();
     await wait(1550);
@@ -110,7 +112,7 @@ try {
     const start = await readFrame();
     await wait(480);
     const end = await readFrame();
-    assert.equal(start.length, [14, 9, 8, 6, 3, 3][i]);
+    assert.equal(start.length, [14, 9, 8, 6, 3, 3, 5, 2][i]);
     for (let n = 0; n < start.length; n++) {
       assert.notEqual(start[n][1], end[n][1], start[n][0] + ' rotation');
       if (n > 0) assert.notDeepEqual(start[n].slice(2), end[n].slice(2), start[n][0] + ' orbit');

@@ -58,6 +58,11 @@ export function surfaces(renderer, dirty) {
     active = null;
   }
   return {
+    clear() {
+      release();
+      for (const request of cache.values()) request.then((t) => t.dispose()).catch(() => {});
+      cache.clear();
+    },
     base(b) {
       if (!b.map) return;
       b.limit = 1024;

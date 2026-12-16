@@ -199,7 +199,7 @@ export function cosmos(scene, noise) {
       islands.forEach((g, i) => (g.rotation.y = t * (0.17 + 0.05 * i)));
       nebula.material.uniforms.epoch.value = t * 0.042;
       belt.visible =
-        seed === 'SOL' || !['SATURN', 'Kepler-186', 'Proxima Cen', 'TRAPPIST-1', 'LHS 1140'].includes(seed);
+        seed === 'SOL' || !['SATURN', 'Kepler-186', 'Proxima Cen', 'TRAPPIST-1', 'LHS 1140','TOI-700','GJ 1214'].includes(seed);
       belt.children.forEach((g, i) => (g.rotation.y = (-tau * t) / (365.25 * (2.1 + i * 0.12) ** 1.5)));
       const a = t * 0.3 + 0.65;
       comet.position.set(82 * Math.cos(a), 16 + 10 * Math.sin(a), 81 * Math.sin(a) - 73);

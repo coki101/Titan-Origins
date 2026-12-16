@@ -1,3 +1,4 @@
+import { applyOrbit } from './science.mjs';
 import { cosmos } from './cosmos.mjs';
 import { surfaces } from './materials.mjs';
 import * as T from '/three.module.js';
@@ -391,6 +392,7 @@ export function engine(canvas, chart, map, notify) {
       b.shell?.material.dispose();
       b.mesh.material.dispose();
     }
+    textures.clear();
     orbits.clear();
     bodies = system(seed, revision);
     days = 0;
@@ -799,6 +801,15 @@ export function engine(canvas, chart, map, notify) {
       highlight = bodies[id];
       card(highlight);
       dirty = true;
+    },
+    preview(models, id) {
+      for (const b of bodies) if (b.id && !b.parent) applyOrbit(b, models[b.id], days);
+      update();
+      dirty = true;
+      if (browsing) {
+        highlight = bodies[id];
+        card(highlight);
+      }
     },
     active() {
       return bodies;

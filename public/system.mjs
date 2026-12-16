@@ -1,5 +1,5 @@
 import { archive } from './archive.mjs';
-export const hosts = ['SOL', 'SATURN', 'TRAPPIST-1', 'Kepler-186', 'Proxima Cen', 'LHS 1140'];
+export const hosts = ['SOL', 'SATURN', 'TRAPPIST-1', 'Kepler-186', 'Proxima Cen', 'LHS 1140','TOI-700','GJ 1214'];
 import { generate, design } from './model.mjs';
 export function random(key) {
   let n = 1779033703;
