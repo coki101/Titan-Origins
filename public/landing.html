@@ -47,23 +47,34 @@
             ><button class="blue" data-glyph="play" id="watch">Watch trailer</button>
           </div>
         </div>
-        <div class="token-dock" aria-label="Token and official links">
-          <div id="token" class="launch-strip" aria-label="Official token contract">
-            <span id="ticker" hidden></span>
+        <div class="token-dock" role="group" aria-label="Token and official links">
+          <div id="token" class="launch-strip">
+            <span id="ticker">$TITAN</span>
             <div class="launch-address">
-              <span class="ca-label"><span aria-hidden="true">⌁</span> CA</span>
-              <code id="ca" aria-live="polite" title="Full Solana token mint address">Contract not announced</code>
+              <div class="ca-text">
+                <span class="ca-label" role="status">CONTRACT ADDRESS</span>
+                <code id="ca" aria-live="polite">Contract not announced</code>
+              </div>
+              <button type="button" class="hud-key" id="copy" disabled title="Contract not announced" aria-label="Copy contract address" aria-describedby="ca">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+                  <rect x="8" y="8" width="13" height="13" rx="1.6"/>
+                  <path d="M16 8V4.6Q16 3 14.4 3H4.6Q3 3 3 4.6v9.8Q3 16 4.6 16H8"/>
+                </svg>
+              </button>
             </div>
-            <button type="button" class="blue copy-control" id="copy" disabled title="Copy CA" aria-label="Copy CA">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>
-              </svg>
-              <span class="copy-label visually-hidden">Copy CA</span>
-            </button>
-          </div>
-          <div class="token-external" aria-label="Official token links">
-            <a id="buy" class="cta" aria-disabled="true" tabindex="-1" title="Pump.fun link not configured"><svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24" style="flex:none;margin-right:6px;vertical-align:middle"><g transform="rotate(42 12 12)"><rect x="6" y="1.5" width="12" height="21" rx="6" fill="#f5fff9"/><path d="M6 12h12v4.5a6 6 0 0 1-12 0z" fill="#46d98b"/><rect x="6" y="1.5" width="12" height="21" rx="6" fill="none" stroke="#09291c" stroke-width="1.4"/><path d="M9 5v4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></g></svg><span class="pump-label">Pump.fun ↗</span></a>
-            <a id="social" class="blue" aria-disabled="true" tabindex="-1" title="Official X profile not configured">𝕏 ↗</a>
+            <div class="token-external">
+              <a id="buy" role="link" aria-description="Pump.fun, opens in a new tab" aria-disabled="true" tabindex="-1" title="Pump.fun link not configured">
+                <!-- Official Pump.fun mark from https://pump.fun/logo-pump.svg -->
+                <img src="/pump.svg" width="32" height="32" alt="" />
+                <span class="pump-label">BUY $TITAN</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 17 17 3M5 3h12v12"/></svg>
+              </a>
+              <a id="social" class="hud-key" role="link" aria-label="TITAN ORIGINS on X (opens in a new tab)" aria-disabled="true" tabindex="-1" title="Official X profile not configured">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zm-1.29 19.49h2.039L6.486 3.24H4.298z"/>
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
       </section>

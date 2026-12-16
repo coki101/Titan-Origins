@@ -82,8 +82,8 @@ function display(b, bodies) {
     Mass: b.mass.toExponential(2) + ' kg',
     Radius: b.radius.toLocaleString('en-US') + ' km',
     Gravity: b.gravity.toFixed(2) + ' g',
-    Temperature: b.temperature + ' K',
-    Rotation: b.day.toFixed(1) + ' h',
+    [b.exo && b.id ? 'Equilibrium T' : 'Temperature']: b.temperature + ' K',
+    [b.exo ? 'Simulated spin' : 'Rotation']: b.day.toFixed(1) + ' h',
   };
   if (b.id)
     Object.assign(stats, {
@@ -269,6 +269,7 @@ action('wallet', async () => {
   const { signature } = await p.signMessage(new TextEncoder().encode(message), 'utf8');
   await api('login', { nonce, signature: btoa(String.fromCharCode(...signature)) });
   $('wallet').textContent = wallet.slice(0, 5) + '…' + wallet.slice(-4);
+  document.dispatchEvent(new Event('signed-in'));
   toast('Authenticated · Solana wallet');
 });
 action('save', async () => {

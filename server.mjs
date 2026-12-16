@@ -1,3 +1,8 @@
+import { research } from './research.mjs';
+import { gate, setup } from './beta.mjs';
+const beta = process.env.TITAN_BETA === '1';
+if (beta && (process.env.DATABASE_URL || process.env.RENDER || !process.env.DB_PATH))
+  throw Error('Isolated beta database required');
 import { token as launch } from './public/token.mjs';
 let mintStatus;
 async function verifyMint() {
@@ -60,6 +65,8 @@ async function query(sql, args = [], read = false) {
 await query(
   'CREATE TABLE IF NOT EXISTS weekly_scores (week TEXT NOT NULL, owner TEXT NOT NULL, world_id TEXT NOT NULL, score INTEGER NOT NULL, snapshot TEXT NOT NULL, PRIMARY KEY(week,owner))',
 );
+if (beta) setup(db);
+const handle = await research(query);
 function weekStart() {
   const d = new Date();
   d.setUTCHours(0, 0, 0, 0);
@@ -101,9 +108,16 @@ const server = http.createServer(async (req, res) => {
     const path = new URL(req.url, origin).pathname;
     const sid = req.headers.cookie?.match(/(?:^|; )session=([a-f0-9]+)/)?.[1];
     const session = sessions.get(sid);
-    const owner = session?.expires > Date.now() ? session.wallet : null;
+    let owner = session?.expires > Date.now() ? session.wallet : null;
     if (req.method === 'POST' && req.headers.origin !== origin)
       return send(403, { error: 'Origin rejected' });
+    if (beta) {
+      owner = await gate(db, req, res, path, send);
+      if (!owner) return;
+    }
+    if (path === '/api/mode') return send(200, { beta });
+    if (path.startsWith('/api/study/') && req.method === 'POST')
+      return await handle(path.slice(11), await body(req), owner, send, beta);
     if (path === '/api/mint' && req.method === 'GET') return send(200, { verified: await verifyMint() });
     if (path === '/healthz') return send(200, { ok: true });
     if (path === '/api/challenge' && req.method === 'POST') {
@@ -235,6 +249,8 @@ const server = http.createServer(async (req, res) => {
       const files = {
         '/cosmos.mjs': ['cosmos.mjs', 'text/javascript'],
         '/materials.mjs': ['materials.mjs', 'text/javascript'],
+        '/science.mjs': ['science.mjs', 'text/javascript'],
+        '/studio.mjs': ['studio.mjs', 'text/javascript'],
         '/archive.mjs': ['archive.mjs', 'text/javascript'],
         '/explore.webp': ['explore.webp', 'image/webp'],
         '/basin.webp': ['basin.webp', 'image/webp'],
@@ -245,6 +261,7 @@ const server = http.createServer(async (req, res) => {
         '/icon.svg': ['icon.svg', 'image/svg+xml'],
         '/common.mjs': ['common.mjs', 'text/javascript'],
         '/common.css': ['common.css', 'text/css'],
+        '/pump.svg': ['pump.svg', 'image/svg+xml'],
         '/token.mjs': ['token.mjs', 'text/javascript'],
         '/showcase.mjs': ['showcase.mjs', 'text/javascript'],
         '/deck.mjs': ['deck.mjs', 'text/javascript'],
@@ -304,4 +321,4 @@ const server = http.createServer(async (req, res) => {
     return send(400, { error: 'Request could not be processed' });
   }
 });
-server.listen(Number(process.env.PORT || 3000), '0.0.0.0');
+server.listen(Number(process.env.PORT || 3000), beta ? '127.0.0.1' : '0.0.0.0');

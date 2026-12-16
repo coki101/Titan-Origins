@@ -1,3 +1,5 @@
+import { studio } from './studio.mjs';
+import { climate, csv } from './science.mjs';
 import { stage } from './showcase.mjs';
 import { system, hosts } from './system.mjs';
 import { reveal, decorate } from './common.mjs';
@@ -27,7 +29,16 @@ function dialog(title, markup) {
   $('content').innerHTML = markup;
   $('detail').showModal();
 }
-const names = ['Solar System', 'Saturn System', 'TRAPPIST-1', 'Kepler-186', 'Proxima Centauri', 'LHS 1140'];
+const names = [
+  'Solar System',
+  'Saturn System',
+  'TRAPPIST-1',
+  'Kepler-186',
+  'Proxima Centauri',
+  'LHS 1140',
+  'GJ 1214',
+  'K2-18',
+];
 const labels = Object.fromEntries(hosts.map((key, i) => [key, names[i]]));
 const atlas = hosts
   .flatMap((key) => system(key))
@@ -106,7 +117,7 @@ function biology() {
   }
   requestAnimationFrame(frame);
 }
-export function mount({ sim, select, list, toast }) {
+export function mount({ sim, select, list, toast, api }) {
   let seed = 'SOL',
     rev = 0,
     active,
@@ -137,13 +148,15 @@ export function mount({ sim, select, list, toast }) {
     title.querySelector('span').textContent = b.parent
       ? 'Moon of ' + system(seed, rev)[b.parent].name
       : b.type;
-    title.querySelector('small').textContent = titan
-      ? 'NASA · ALMA'
-      : b.exo
-        ? 'Archive + model'
-        : solar
-          ? 'Catalog + model'
-          : 'Simulated';
+    title.querySelector('small').textContent = $('detail').classList.contains('orbitEditor')
+      ? 'Simulated'
+      : titan
+        ? 'NASA · ALMA'
+        : b.exo
+          ? 'Archive + model'
+          : solar
+            ? 'Catalog + model'
+            : 'Simulated';
     title.style.backgroundImage =
       'linear-gradient(transparent 25%,#010811 100%),url(' +
       (titan ? '/lakes.webp' : b.map ? '/maps/' + b.map + '1024.webp' : b.id ? '/horizon.jpg' : '/sky.jpg') +
@@ -215,7 +228,11 @@ export function mount({ sim, select, list, toast }) {
           ['CH₂NH detected with ALMA', 'Prebiotic pathways under study', 'No evidence of life'],
         ][tab]
       : b.exo
-        ? ['NASA archive system', 'Climate and terrain simulated', 'Atmosphere unconfirmed']
+        ? [
+            'NASA archive · orbital fit',
+            b.name === 'K2-18 c' ? 'Minimum mass · estimated radius' : 'Climate and terrain simulated',
+            'Atmosphere unconfirmed',
+          ]
         : solar
           ? ['Simplified circular orbit', 'Illustrative terrain and spin', 'Adapted visual scale']
           : [
@@ -260,7 +277,7 @@ export function mount({ sim, select, list, toast }) {
     document.body.classList.add('bridge');
     $('space').prepend($('planet'));
     sim.enable(true);
-    systems = hosts.includes(key) ? hosts.indexOf(key) : 6;
+    systems = hosts.includes(key) ? hosts.indexOf(key) : hosts.length;
     sim.overview(
       key,
       rev,
@@ -283,15 +300,23 @@ export function mount({ sim, select, list, toast }) {
     if (hosts.includes(seed)) earn(0);
   }
   $('launch').onclick = $('marker').onclick = travel;
-  const cardLabel = ['8 planets', '7 moons', '7 planets', '5 planets', '2 planets', '2 planets', 'Create'];
+  const cardLabel = [
+    ...hosts.map((h) =>
+      h === 'SATURN'
+        ? system(h).filter((b) => b.parent).length + ' moons'
+        : system(h).filter((b) => b.id && !b.parent).length +
+          (system(h).length === 2 ? ' planet' : ' planets'),
+    ),
+    'Create',
+  ];
   [...names, 'Custom System'].forEach((name, i) => {
     const b = document.createElement('button');
     b.innerHTML = '<span>' + name + '</span><small>' + cardLabel[i] + '</small>';
-    b.onclick = () => (i === 6 ? build() : enter(hosts[i]));
+    b.onclick = () => (i === hosts.length ? build() : enter(hosts[i]));
     $('systems').append(b);
   });
-  $('back').onclick = () => enter(hosts[(systems + 5) % 6]);
-  $('forward').onclick = () => enter(hosts[(systems + 1) % 6]);
+  $('back').onclick = () => enter(hosts[(systems + hosts.length - 1) % hosts.length]);
+  $('forward').onclick = () => enter(hosts[(systems + 1) % hosts.length]);
   function build() {
     $('workshop').showModal();
     $('radius').focus();
@@ -314,17 +339,18 @@ export function mount({ sim, select, list, toast }) {
       'Atmosphere simulator',
       '<p>Illustrative energy balance for ' +
         active.name +
-        '. Adjust the incident flux, reflectivity and heat trapping. The model assumes uniform redistribution of stellar energy.</p><div id="experiment"></div><output id="result"></output><button id="run">Fly through system</button>',
+        '. Adjust the incident flux, reflectivity and heat trapping. The model assumes uniform energy redistribution. Albedo and warming start at illustrative defaults.</p><div id="experiment"></div><output id="result"></output><button id="run">Fly through system</button>',
     );
     const ae = $('experiment');
-    const current = system(seed, rev);
+    const current = sim.active();
     const host = active.parent ? current[active.parent] : active;
     const flux = host.id
       ? 5.670374419e-8 * current[0].temperature ** 4 * (current[0].radius / host.distance) ** 2
       : 1361;
     for (const [label, id, v, min, max] of [
       ['Stellar flux (W/m²)', 'flux', Math.max(1, Math.round(flux)), 1, Math.max(4000, Math.ceil(flux * 2))],
-      ['Albedo (%)', 'albedo', 30, 0, 99],
+      ['Albedo A (%)', 'albedo', active.albedo ?? 30, 0, 99],
+      ['Albedo B (%)', 'albedoB', active.albedo ?? 30, 0, 99],
       ['Greenhouse offset (K)', 'gasHeat', 33, 0, 350],
     ]) {
       ae.insertAdjacentHTML(
@@ -344,15 +370,45 @@ export function mount({ sim, select, list, toast }) {
     }
     ae.oninput = () => {
       for (const i of ae.querySelectorAll('input')) i.previousElementSibling.textContent = i.value;
-      const t =
-        ((+$('flux').value * (1 - $('albedo').value / 100)) / (4 * 5.670374419e-8)) ** 0.25 +
-        +$('gasHeat').value;
-      $('result').textContent =
-        'Simulated temperature ' +
-        t.toFixed(1) +
-        ' K · Earth-temperature similarity ' +
-        Math.max(0, Math.round(100 - Math.abs(t - 288) * 0.7)) +
-        '% · not a life prediction';
+      const rows = climate(...['flux', 'gasHeat', 'albedo', 'albedoB'].map((id) => $(id).valueAsNumber));
+      const max = Math.max(...rows.map((r) => r.temp_K));
+      $('result').innerHTML =
+        rows
+          .map(
+            (r) =>
+              '<strong>' +
+              r.scenario +
+              ' · ' +
+              r.temp_K.toFixed(2) +
+              ' K / ' +
+              r.temp_C.toFixed(2) +
+              ' °C</strong><meter aria-label="Scenario ' +
+              r.scenario +
+              ' in kelvin" min="0" max="' +
+              max +
+              '" value="' +
+              r.temp_K +
+              '"></meter>',
+          )
+          .join('') +
+        'B − A · ' +
+        rows[0].delta_B_A_K.toFixed(2) +
+        ' K';
+      $('csvExport').onclick = () => {
+        const a = document.createElement('a');
+        a.download = 'climate.csv';
+        a.href = URL.createObjectURL(new Blob([csv(record(), rows)], { type: 'text/csv;charset=utf-8' }));
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+    };
+    $('result').insertAdjacentHTML(
+      'afterend',
+      '<p>Higher albedo reflects more light, reducing absorbed energy. Simplified global equilibrium estimates. Both scenarios share flux and warming.</p><div class="row"><button id="resetClimate">Reset</button><button id="csvExport" class="amber">Export CSV</button></div>',
+    );
+    $('resetClimate').onclick = () => {
+      for (const i of ae.querySelectorAll('input')) i.value = i.defaultValue;
+      ae.oninput();
     };
     ae.oninput();
     $('run').onclick = () => {
@@ -486,6 +542,12 @@ export function mount({ sim, select, list, toast }) {
       $('results').textContent = e.message;
     }
   };
+  const tools = studio({ api, sim, select, enter, dialog, toast, atlas, record });
+  $('orbits').onclick = () => {
+    const a = sim.active(),
+      b = a[0].seed ? a[0] : a[3];
+    tools.edit({ seed: b.seed, rev: b.revision, id: 3 }).catch((e) => toast(e.message));
+  };
   const actions = {
     explore: () => {
       sim.recenter();
@@ -497,13 +559,29 @@ export function mount({ sim, select, list, toast }) {
     universe: () => sim.wide(true, true),
     galaxy: () => sim.wide(true),
     systems: () => {
-      dialog('Star systems', '<div id="rows"></div>');
+      dialog(
+        'Star systems',
+        '<label>Search systems and destinations<input id="lookup" type="search"></label><div id="rows"></div>',
+      );
+      $('lookup').oninput = () => {
+        const q = $('lookup').value.trim().toLowerCase();
+        for (const b of $('rows').children)
+          b.hidden = q ? !b.textContent.toLowerCase().includes(q) : b.dataset.body === 'yes';
+      };
+      for (const r of atlas) {
+        const b = document.createElement('button');
+        b.textContent = r.name + ' · ' + labels[r.seed];
+        b.hidden = true;
+        b.dataset.body = 'yes';
+        b.onclick = () => openRecord(r);
+        $('rows').append(b);
+      }
       [...names, 'Custom system'].forEach((name, i) => {
         const b = document.createElement('button');
         b.textContent = name;
         b.onclick = () => {
           $('detail').close();
-          i === 6 ? build() : enter(hosts[i]);
+          i === hosts.length ? build() : enter(hosts[i]);
         };
         $('rows').append(b);
       });
@@ -596,6 +674,7 @@ export function mount({ sim, select, list, toast }) {
       );
       $('content').insertAdjacentHTML('beforeend', '<button id="medal">Explorer badge</button>');
       $('medal').onclick = actions.rewards;
+      tools.hub();
     },
     rewards: () =>
       dialog(

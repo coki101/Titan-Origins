@@ -7,9 +7,11 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "beta": "node scripts/beta.mjs",
     "start": "node server.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test",
+    "expedition": "node scripts/expedition.mjs",
     "smoke": "node scripts/smoke.mjs",
     "configure:token": "node scripts/configure-token.mjs"
   },
