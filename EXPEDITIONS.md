@@ -35,4 +35,3 @@ La identidad de invitado depende de una cookie HttpOnly independiente de Phantom
 ## Alcance pendiente
 
 El sector explorable tiene radio de 100 m. El vuelo sigue una aproximación simplificada con acelerador y orientación. Faltan navegación interplanetaria libre con carga persistente, galaxias completas, cuevas y física avanzada. Los modelos procedurales articulados, el audio básico y la atmósfera no alcanzan la calidad AAA solicitada. Faltan animación esquelética completa, producción de recursos artísticos, misiones avanzadas, redes entre civilizaciones y validación de IA real. Quedan pendientes pruebas de carga, endurecimiento de acceso, recuperación entre dispositivos, comprobación en hardware móvil y despliegue. Mantener la rama separada de main hasta completar la validación de lanzamiento.
-
