@@ -2,6 +2,9 @@ import { readdirSync, accessSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const sources = [
   'server.mjs',
+  'living.mjs',
+  'crew.mjs',
+  'simulation.mjs',
   'research.mjs',
   'beta.mjs',
   'scripts/beta.mjs',

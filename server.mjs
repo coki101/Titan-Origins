@@ -1,3 +1,4 @@
+import { living, pilot } from './living.mjs';
 import { research } from './research.mjs';
 import { gate, setup } from './beta.mjs';
 const beta = process.env.TITAN_BETA === '1';
@@ -114,6 +115,10 @@ const server = http.createServer(async (req, res) => {
     if (beta) {
       owner = await gate(db, req, res, path, send);
       if (!owner) return;
+    }
+    if (!beta && path === '/api/pilot' && req.method === 'POST') {
+      pilot(req, res, origin);
+      return send(200, { ok: true });
     }
     if (path === '/api/mode') return send(200, { beta });
     if (path.startsWith('/api/study/') && req.method === 'POST')
@@ -283,6 +288,11 @@ const server = http.createServer(async (req, res) => {
         '/roadmap.css': ['roadmap.css', 'text/css'],
         '/roadmap.mjs': ['roadmap.mjs', 'text/javascript'],
         '/': ['landing.html', 'text/html'],
+        '/expedition': ['expedition.html','text/html'],
+        '/field.mjs': ['field.mjs','text/javascript'],
+        '/scene.mjs': ['scene.mjs','text/javascript'],
+        '/flight.mjs': ['flight.mjs','text/javascript'],
+        '/flight.css': ['flight.css','text/css'],
         '/app': ['index.html', 'text/html'],
         '/landing.css': ['landing.css', 'text/css'],
         '/model.mjs': ['model.mjs', 'text/javascript'],
@@ -321,4 +331,5 @@ const server = http.createServer(async (req, res) => {
     return send(400, { error: 'Request could not be processed' });
   }
 });
+if (!beta) await living(server, query, origin);
 server.listen(Number(process.env.PORT || 3000), beta ? '127.0.0.1' : '0.0.0.0');
