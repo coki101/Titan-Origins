@@ -332,4 +332,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 if (!beta) await living(server, query, origin);
-server.listen(Number(process.env.PORT || 3000), beta ? '127.0.0.1' : '0.0.0.0');
+server.listen(Number(process.env.PORT || 3000), beta || process.env.TITAN_LOCAL === '1' ? '127.0.0.1' : '0.0.0.0');

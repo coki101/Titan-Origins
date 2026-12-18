@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Expedition · TITAN Origins</title>
+    <link rel="stylesheet" href="/flight.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <main>
+      <header>
+        <a href="/app">‹ Mission Control</a><b id="name"></b><span id="link">Linking…</span
+        ><button id="save">Save</button><button id="menu">Console</button>
+      </header>
+      <section>
+        <strong id="phase"></strong>
+        <p id="telemetry"></p>
+        <p id="vitals"></p>
+        <span id="guide"></span>
+      </section>
+      <canvas id="radar" width="154" height="154"></canvas>
+      <div id="note" role="status"></div>
+      <footer>
+        <div id="keys">
+          <button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button
+          ><button data-key="d">▶</button>
+        </div>
+        <div id="actions"></div>
+      </footer>
+      <aside hidden>
+        <button id="close">Close ×</button>
+        <h2>Expedition</h2>
+        <p id="feedback" role="status"></p>
+        <p id="bag"></p>
+        <p id="missions"></p>
+        <h3>Colony · 15 s shifts</h3>
+        <p id="colony"></p>
+        <select id="plan" aria-label="Facility"></select>
+        <div id="construction">
+          <button data-op="build">Place 4 m ahead</button><button data-op="repair">Repair −2</button
+          ><button data-op="upgrade">Upgrade −2</button>
+        </div>
+        <h3>Science Lab</h3>
+        <p id="science"></p>
+        <button data-op="study">Analyse sample</button>
+        <h3>Crew · rule simulation</h3>
+        <p id="crew"></p>
+        <form id="talk" hidden>
+          <p>AI crew · sends your question and simulation statistics to the configured provider.</p>
+          <input required maxlength="240" aria-label="Ask crew" /><button>Ask</button>
+        </form>
+        <h3>Local channel</h3>
+        <p id="log"></p>
+        <form id="chat">
+          <input maxlength="150" aria-label="Message" required placeholder="Message other pilots" /><button>
+            Send
+          </button>
+        </form>
+        <h3>Controls</h3>
+        <p>
+          W/S throttle or move · A/D steer · Shift sprint · Space jump · C camera · H HUD. Cyan crystals
+          contain minerals. Orange suits are crew. Return to the white beacon to board.
+        </p>
+        <button id="camera">Camera</button><button id="sound">Audio off</button
+        ><button id="full">Fullscreen</button><button data-op="rescue">Recover to ship</button>
+        <select id="quality" aria-label="Resolution">
+          <option>Low</option>
+          <option selected>Medium</option>
+          <option>High</option>
+          <option>Ultra</option>
+        </select>
+        <p>
+          Guest progress is tied to this browser and destination. Simulated terrain, weather and flight
+          scales.
+        </p>
+      </aside>
+    </main>
+    <button id="hide">HUD</button>
+    <script type="module" src="/flight.mjs"></script>
+  </body>
+</html>

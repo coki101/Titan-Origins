@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
 import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
-const origin = 'http://127.0.0.1:39760',
+const port = process.env.TEST_DATABASE_URL ? '39763' : '39760',
+  origin = 'http://127.0.0.1:' + port,
   file = randomUUID() + '.sqlite',
   seed = randomUUID();
 const env = {
   ...process.env,
-  PORT: '39760',
+  PORT: port,
+  TITAN_LOCAL: '1',
   APP_ORIGIN: origin,
   DATABASE_URL: process.env.TEST_DATABASE_URL || '',
   DB_PATH: file,

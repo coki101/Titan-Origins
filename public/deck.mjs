@@ -139,7 +139,17 @@ export function mount({ sim, select, list, toast, api }) {
   });
   const record = () => ({ seed, rev, id: active.id, name: active.name });
   const tabsInfo = [...document.querySelectorAll('.sections button')];
+  let live = false;
+  fetch('/api/mode').then(r=>r.json()).then(m=>{
+    live = !m.beta;
+    if(active) offer(active);
+  }).catch(()=>{});
+  function offer(b){
+    $('sortie').hidden = !live || !b.id || b.kind === 5 || b.type === 'Gas giant';
+    $('sortie').onclick = () => location.assign('/expedition?' + new URLSearchParams({seed,id:b.id,rev}));
+  }
   function read(b) {
+    offer(b);
     active = b;
     const titan = b.name === 'Titan' && hosts.includes(seed);
     const solar = seed === 'SOL' || seed === 'SATURN';

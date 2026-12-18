@@ -1138,3 +1138,8 @@ body.clean #showPanels:hover {
 #deck #linkWallet {
   white-space: nowrap;
 }
+
+.launches {display:flex;gap:4px;width:94%;margin:auto}
+#deck .launches #launch {flex:1;min-width:0;font-size:.84em}
+#deck #sortie {color:#81e7ff;border:1px solid #34778a;font-size:.85em;padding:0 6px}
+#deck #sortie[hidden]{display:none}
