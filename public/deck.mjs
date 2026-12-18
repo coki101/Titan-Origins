@@ -148,6 +148,14 @@ export function mount({ sim, select, list, toast, api }) {
     $('sortie').title='Expedition beta · Fly, land and build';
     $('sortie').hidden = !live || !b.id || b.kind === 5 || b.type === 'Gas giant';
     $('sortie').onclick = () => location.assign('/expedition?' + new URLSearchParams({seed,id:b.id,rev}));
+    for (const entry of [$('expeditionNav'), $('expeditionCard')]) {
+      entry.hidden = !live;
+      entry.title = $('sortie').hidden ? 'Play on Titan · no solid surface selected' : 'Land on ' + b.name;
+      entry.onclick = () => {
+        if ($('sortie').hidden) location.assign('/expedition?seed=SOL&id=4&rev=0');
+        else $('sortie').click();
+      };
+    }
   }
   function read(b) {
     offer(b);

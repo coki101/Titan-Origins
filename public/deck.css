@@ -1143,3 +1143,25 @@ body.clean #showPanels:hover {
 #deck .launches #launch {flex:1;min-width:0;font-size:.84em}
 #deck #sortie {color:#81e7ff;border:1px solid #34778a;font-size:.85em;padding:0 6px}
 #deck #sortie[hidden]{display:none}
+
+#deck .mast nav #expeditionNav {
+  color: #a5faff;
+  background: linear-gradient(#02465c66,#007e9f66);
+  border-bottom: 2px solid #6befff;
+  flex: 1.24;
+  font-weight: 700;
+}
+#deck .lower #expeditionCard {
+  background: linear-gradient(90deg, #010917 6%, #031627cc 44%, transparent), url(/rover.webp) center / cover;
+  border-color: #57dffb;
+}
+#deck #expeditionCard b { color: #86ecff }
+@media (max-width: 900px), (max-aspect-ratio: 6/5), (max-height: 580px) {
+  #deck .lower #expeditionCard {grid-column: 1 / -1; grid-row: 1; background-position: center 56%}
+}
+@media (max-width: 490px) {
+  #deck .mast nav button {font-size:clamp(7px,1.94vw,9.5px)}
+  #deck .mast nav button[data-cmd="simulation"], #deck .mast nav button[data-cmd="find"] {flex:1.32}
+  #deck .mast nav button[data-cmd="lab"] {flex:.58}
+  #deck .mast nav button[data-cmd="build"] {flex:.74}
+}

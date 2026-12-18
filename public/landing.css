@@ -890,3 +890,7 @@ dialog::backdrop {
 @media (max-width: 480px) {
   .hero .orbit { top: 23%; left: 84%; width: 72%; }
 }
+
+header nav #playTitan {color:#81efff; font-weight:800}
+@media (min-width:741px) {header nav {width:60%;font-size:min(.87em,1.1vw)}}
+@media (max-width:740px) {header nav {font-size:clamp(8px,2.1vw,13px)}}
