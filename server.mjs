@@ -290,6 +290,7 @@ const server = http.createServer(async (req, res) => {
         '/': ['landing.html', 'text/html'],
         '/expedition': ['expedition.html','text/html'],
         '/field.mjs': ['field.mjs','text/javascript'],
+        '/horizon.mjs': ['horizon.mjs','text/javascript'],
         '/scene.mjs': ['scene.mjs','text/javascript'],
         '/flight.mjs': ['flight.mjs','text/javascript'],
         '/flight.css': ['flight.css','text/css'],

@@ -145,6 +145,7 @@ export function mount({ sim, select, list, toast, api }) {
     if(active) offer(active);
   }).catch(()=>{});
   function offer(b){
+    $('sortie').title='Expedition beta · Fly, land and build';
     $('sortie').hidden = !live || !b.id || b.kind === 5 || b.type === 'Gas giant';
     $('sortie').onclick = () => location.assign('/expedition?' + new URLSearchParams({seed,id:b.id,rev}));
   }

@@ -65,6 +65,6 @@ Phantom signs a one-use challenge. The server verifies Ed25519 and sets an HTTP-
 
 Original environment plates, astronaut, vehicle and station are separate assets. Three.js renders the interactive scenes. The wordmark, icons and molecule diagram are code or vector assets. No mockup crops are included. Orbitron and Three.js are served locally from npm dependencies under their respective licenses.
 
-## Expediciones cooperativas en desarrollo
+## Expediciones cooperativas · beta
 
-Consulta [controles, arquitectura, pruebas y límites de la rama](EXPEDITIONS.md). La versión publicada en Render sigue en main.
+Consulta [controles, arquitectura, pruebas y límites de la rama](EXPEDITIONS.md). Selecciona Titán y pulsa **Expedition** para volar y aterrizar.

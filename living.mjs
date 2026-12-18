@@ -17,6 +17,14 @@ export function pilot(req, res, origin) {
 }
 export async function living(server, query, origin) {
   await query('CREATE TABLE IF NOT EXISTS living_rooms (id TEXT PRIMARY KEY, snapshot TEXT NOT NULL)');
+  // Bound anonymous room growth on the single-instance beta service.
+  const known = new Set((await query('SELECT id FROM living_rooms', [], true)).map((row) => row.id));
+  let newGuests = 0,
+    newRooms = 0;
+  setInterval(() => {
+    newGuests = 0;
+    newRooms = 0;
+  }, 60000).unref();
   const talk = advisor(),
     rooms = new Map(),
     ws = new WebSocketServer({ noServer: true, maxPayload: 1024 });
@@ -59,10 +67,18 @@ export async function living(server, query, origin) {
   });
   async function join(s, b, id) {
     s.on('error', () => s.terminate());
+    if (!known.has(b.key)) {
+      if (newRooms >= 20 || known.size >= 2048) return s.close(1013);
+      newRooms++;
+      known.add(b.key);
+    }
     const r = await room(b);
     if (s.readyState !== 1) return;
     const { clients, w } = r;
-    if (!w.players[id] && Object.keys(w.players).length >= 256) return s.close(1013);
+    if (!w.players[id]) {
+      if (newGuests >= 60 || Object.keys(w.players).length >= 256) return s.close(1013);
+      newGuests++;
+    }
     clients.get(id)?.s.close(4001);
     const p = (w.players[id] ??= recruit());
     evolve(w, b, Date.now());
@@ -76,6 +92,8 @@ export async function living(server, query, origin) {
     s.on('pong', () => (c.missed = false));
     let start = 0,
       n = 0,
+      lastSave = 0,
+      lastChat = 0,
       lastAction = 0,
       credits = 4;
     s.on('message', (raw) => {
@@ -105,12 +123,16 @@ export async function living(server, query, origin) {
       if (credits < 1) return send({ note: 'Slow down' });
       credits--;
       if (m.op === 'talk' && talk) return talk(w, p, m.text).then((note) => send({ note }));
+      if (m.op === 'save' && now - lastSave < 1500) return send({ note: 'Wait before saving again' });
+      if (m.op === 'save') lastSave = now;
       if (m.op === 'save')
         return save(r).then(
           () => send({ note: 'Progress saved' }),
           () => send({ note: 'Save failed' }),
         );
       if (m.op === 'chat' && typeof m.text === 'string') {
+        if (now - lastChat < 1000) return send({ note: 'Wait before sending another message' });
+        lastChat = now;
         for (const other of clients.values()) {
           other.send({ chat: c.tag + ' · ' + m.text.slice(0, 150) });
           if (clients.size > 1 && !other.p.done.includes(8)) other.p.done.push(8);

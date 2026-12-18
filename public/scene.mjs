@@ -1,4 +1,5 @@
 import * as T from '/three.module.js';
+import { grit, horizon } from './horizon.mjs';
 import { random } from './system.mjs';
 import { height, ahead, plans } from './field.mjs';
 export function scene(b) {
@@ -64,6 +65,7 @@ export function scene(b) {
   stage.add(sky, sun, sun.target);
   const land = group(),
     space = group();
+  const atmosphere = horizon(land, b);
   const stars = new T.BufferGeometry(),
     pts = [];
   for (let i = 0; i < 4800; i++) {
@@ -146,7 +148,14 @@ export function scene(b) {
 
   const tiles = new Map(),
     tileSize = 40;
-  const regolith = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
+  const grain = grit(b.key);
+  const regolith = new T.MeshStandardMaterial({
+    map: grain,
+    bumpMap: grain,
+    bumpScale: 0.095,
+    vertexColors: true,
+    roughness: 0.88,
+  });
   function tile(i, j, steps) {
     const geometry = new T.PlaneGeometry(tileSize, tileSize, steps, steps);
     geometry.rotateX(-Math.PI / 2);
@@ -262,6 +271,8 @@ export function scene(b) {
     particles = [];
   for (let i = 0; i < 1400; i++) particles.push(rand() * 100 - 50, rand() * 32, rand() * 100 - 50);
   dust.setAttribute('position', new T.Float32BufferAttribute(particles, 3));
+  rocks.castShadow = true;
+  rocks.receiveShadow = true;
   const weather = new T.Points(dust, new T.PointsMaterial({ size: 0.07, color: 0xffe6c6 }));
   land.add(weather);
   function ship(g) {
@@ -279,6 +290,20 @@ export function scene(b) {
   ship(shuttle);
   function buggy() {
     const g = group(land);
+    for (const s of [-1, 1]) {
+      for (const z of [-0.92, 0, 0.92]) {
+        part(g, 'tube', white, s * 1.16, 0.42, z, 0.48, 0.07, 0.48).rotation.z = Math.PI / 2;
+        part(g, 'tube', gold, s * 1.21, 0.42, z, 0.24, 0.05, 0.24).rotation.z = Math.PI / 2;
+      }
+      box(g, dark, s * 0.7, 1.4, -0.97, 0.1, 0.64, 0.14);
+      box(g, dark, s * 0.7, 1.4, 0.28, 0.1, 0.64, 0.14);
+      box(g, dark, s * 0.64, 1.85, -0.35, 0.055, 0.06, 1.56);
+      box(g, dark, s * 0.51, 0.6, 1.35, 0.52, 0.49, 0.14);
+      box(g, 0xff531e, s * 0.51, 0.69, 1.43, 0.34, 0.08, 0.04, true);
+    }
+    for (let i = 0; i < 5; i++) box(g, dark, 0, 1.84, -1 + i * 0.33, 1.34, 0.04, 0.055);
+    part(g, 'tube', dark, 0.6, 1.76, 0.94, 0.045, 1.53, 0.045);
+    part(g, 'ball', gold, 0.6, 2.54, 0.94, 0.1, 0.1, 0.1, true);
     box(g, white, 0, 0.65, 0, 1.65, 0.62, 2.6);
     box(g, gold, 0, 1, 0, 1.6, 0.18, 2.5);
     box(g, glass, 0, 1.32, -0.35, 1.45, 0.62, 1.35);
@@ -304,6 +329,16 @@ export function scene(b) {
     part(g, 'ball', white, 0, 1.57, 0, 0.58, 0.58, 0.58);
     part(g, 'ball', glass, 0, 1.58, -0.12, 0.54, 0.42, 0.48);
     box(g, cyan, 0, 1.14, 0.36, 0.32, 0.045, 0.02, true);
+    part(g, 'tube', dark, 0, 1.55, 0, 0.595, 0.08, 0.595);
+    part(g, 'tube', gold, 0, 1.51, 0, 0.59, 0.028, 0.59);
+    for (const s of [-1, 1]) {
+      box(g, dark, s * 0.26, 1.12, 0.18, 0.07, 0.44, 0.08);
+      box(g, gold, s * 0.215, 1.12, 0.31, 0.14, 0.08, 0.13);
+      part(g, 'tube', dark, s * 0.215, 0.79, 0.29, 0.145, 0.06, 0.145);
+    }
+    box(g, white, 0, 0.98, 0.359, 0.3, 0.22, 0.035);
+    for (let i = 0; i < 4; i++) box(g, dark, 0, 0.91 + i * 0.04, 0.385, 0.22, 0.018, 0.02);
+    box(g, gold, 0, 0.804, 0.362, 0.31, 0.043, 0.018);
     const joints = [];
     for (const s of [-1, 1])
       for (const leg of [true, false]) {
@@ -374,14 +409,14 @@ export function scene(b) {
       space.visible = flying;
       cockpit.visible = flying || ['ascent', 'descent', 'landed'].includes(p.mode);
       const day = Math.sin(Date.now() / 145000 + b.phase);
-      sun.position.set(p.x + 40, flying ? 46 : 32 + day * 42, p.z + 24);
+      sun.position.set(p.x + (flying ? 40 : -18), flying ? 46 : 26 + day * 16, p.z + (flying ? 24 : -48));
       sun.target.position.set(p.x, 0, p.z);
-      sun.intensity = flying ? 3 : 2 + day * 1.7;
+      sun.intensity = flying ? 3 : 3.8 + day * 1.7;
       sky.intensity = flying ? 1.1 : 2.2 + day * 0.65;
       stage.fog = flying ? null : fog;
       fog.color
-        .set(b.airless ? 0x0b1020 : titan ? 0xd58c4f : ice ? 0x91b4d2 : 0xb88670)
-        .multiplyScalar(0.55 + day * 0.42);
+        .set(b.airless ? 0x0b1020 : titan ? 0xffb56e : ice ? 0x91b4d2 : 0xb88670)
+        .multiplyScalar(0.86 + day * 0.32);
       fog.density = b.airless ? 0.003 : w.cycles % 7 === 5 ? 0.026 : 0.009;
       stage.background = flying ? new T.Color(0x020610) : fog.color;
       if (flying) {
@@ -407,8 +442,8 @@ export function scene(b) {
               const g = group(land);
               for (let i = -1; i <= 1; i++) {
                 const h = i ? 0.84 : 1.36;
-                part(g, 'gem', glass, i * 0.26, h * 0.42, 0, 0.48, h, 0.42).rotation.z = -i * 0.32;
-                part(g, 'gem', cyan, i * 0.32, h * 0.65, 0, 0.22, h * 0.64, 0.21, true).rotation.z =
+                part(g, 'gem', 0x008eae, i * 0.26, h * 0.42, 0, 0.48, h, 0.42).rotation.z = -i * 0.32;
+                part(g, 'gem', cyan, i * 0.32, h * 0.65, 0, 0.28, h * 0.93, 0.26, true).rotation.z =
                   -i * 0.32;
               }
               return g;
@@ -435,7 +470,7 @@ export function scene(b) {
         marker.position.set(target.x, height(b, target.x, target.z) + 0.15, target.z);
         const vehicle = p.mode === 'rover',
           onboard = cockpit.visible;
-        const eye = ahead(p, onboard ? 0 : first ? 0.18 : vehicle ? -6 : camera.aspect < 0.85 ? -5.3 : -3.8);
+        const eye = ahead(p, onboard ? 0 : first ? 0.18 : vehicle ? -7 : camera.aspect < 0.85 ? -6 : -5.1);
         const y = height(b, p.x, p.z) + p.jump + p.alt;
         const blocked = (v) =>
           [0, 0.25, 0.5, 0.75, 1].some(
@@ -448,7 +483,8 @@ export function scene(b) {
           Math.max(height(b, eye.x, eye.z) + 1, y + (onboard ? 3 : first ? 1.65 : vehicle ? 3.6 : 2.88)),
           eye.z,
         );
-        camera.lookAt(target.x, y + (onboard ? 1 : 1.18), target.z);
+        camera.lookAt(target.x, y + (onboard ? 1 : 1.74), target.z);
+        atmosphere(camera, fog, day, t);
       }
       renderer.render(stage, camera);
     },

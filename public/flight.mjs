@@ -69,7 +69,7 @@ function show({ world: w, p, peers }) {
     'Fuel ' + Math.ceil(p.fuel),
   ].join(' · ');
   $('guide').textContent = ['flight', 'ascent', 'descent'].includes(mode)
-    ? 'W / S throttle · A / D steer'
+    ? 'Hold W or tap Autopilot · S to brake'
     : mode === 'foot' || mode === 'rover'
       ? 'Ship ' + Math.round(range(p, pad)) + ' m · Ore ' + p.ore + ' · Samples ' + p.samples
       : mode === 'landed'
